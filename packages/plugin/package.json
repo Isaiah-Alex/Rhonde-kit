@@ -6,6 +6,9 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"
   },
+  "dependencies": {
+    "@rhonde-kit/core": "0.0.0"
+  },
   "devDependencies": {
     "@figma/plugin-typings": "1.142.0"
   }

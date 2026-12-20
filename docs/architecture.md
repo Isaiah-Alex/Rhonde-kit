@@ -24,7 +24,7 @@ A Figma plugin has two runtimes that talk only through messages.
 `scripts/check-boundaries.mjs` fails the build on any other import.
 
 ## Message protocol
-All messages between `ui` and `plugin` are a typed union in `core/src/messages`. Each request has an `id`. The plugin replies with the same `id`. No untyped `postMessage` payloads. Long operations send progress messages.
+All messages between `ui` and `plugin` are a typed union in `core/src/messages`. Each request has an `id`, and the reply and progress events use the same `id`. Both runtimes validate incoming messages. The sandbox validates the plan and owns a one-use preview tied to the page and selection. The UI confirms using the preview ID.
 
 ## Main pipeline
 ```mermaid
@@ -53,8 +53,8 @@ Render order: collections, variables, text and paint styles, effect styles, comp
 
 ## State and storage
 - Settings, provider configs, keys and history live in `figma.clientStorage` through `plugin/src/storage`. The UI asks for them by message.
-- UI state lives in Svelte stores. No global mutable state in `core`.
-- Nothing is stored in the Figma document except what the user's design needs.
+- UI state lives in Svelte state and stores. No global mutable state in `core`.
+- The local run log records status, counts, and generated IDs. The sandbox marks generated layers with the run ID so confirmed undo can verify ownership even after the plugin reopens.
 
 ## Limits (start values)
 500 nodes and 20 nesting levels per plan. Larger requests are split into one plan per screen. Change limits only in `core/src/validate/limits.ts`.
