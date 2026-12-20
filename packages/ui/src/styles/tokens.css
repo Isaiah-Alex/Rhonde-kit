@@ -1,0 +1,23 @@
+:root {
+  --rk-bg: var(--figma-color-bg);
+  --rk-text: var(--figma-color-text);
+  --rk-border: var(--figma-color-border);
+  --rk-accent: var(--figma-color-bg-brand);
+  --rk-on-accent: var(--figma-color-text-onbrand);
+  --rk-focus: var(--figma-color-border-selected);
+  --rk-space-2: 8px;
+  --rk-space-4: 16px;
+  --rk-radius: 4px;
+  --rk-body: 13px;
+  --rk-title: 17px;
+
+  background-color: var(--rk-bg);
+  color: var(--rk-text);
+  font:
+    var(--rk-body) / 1.5 system-ui,
+    sans-serif;
+}
+
+body {
+  margin: 0;
+}

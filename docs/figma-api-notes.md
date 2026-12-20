@@ -7,9 +7,11 @@ These notes are reminders, not the source of truth. Check [references.md](refere
 
 ## Manifest
 - `main` points to the sandbox bundle and `ui` to the single-file UI.
+- The Phase 0 smoke manifest uses Figma's API `1.0.0`, Figma Design as its editor, and a local development ID. See the [desktop checklist](../tests/manual/hello-world.md).
 - `documentAccess` is `dynamic-page`. Use the async variants of document-reading methods (for example `getNodeByIdAsync`, `loadAsync` on pages).
 - `networkAccess.allowedDomains` lists every AI domain with its scheme. Add a `reasoning` string. Use `devAllowedDomains` for local development only.
 - Keep permissions minimal. Request only what a shipped feature uses.
+- The regular Phase 0 build declares `allowedDomains: ["none"]`. The generated provider-test manifest grants the selected provider's origin for the local spike.
 
 ## Sandbox and UI
 - Open the UI with theme colours enabled so Figma's theme variables are available. See [ui-guidelines.md](ui-guidelines.md).

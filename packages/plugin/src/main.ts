@@ -1,1 +1,1 @@
-export {};
+figma.showUI(__html__, { width: 360, height: 280, themeColors: true });
