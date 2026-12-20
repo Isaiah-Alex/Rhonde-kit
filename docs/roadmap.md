@@ -11,7 +11,7 @@ Accept: plugin loads in Figma Desktop. `npm run typecheck`, `npm run lint`, `npm
 
 ## Phase 1: Core engine and copy and paste
 Tasks: plan schema v1 core (nodes, layout, visuals); validation; JSON extraction; context trimming; prompt builder; inspect; render for the node types; run log and rollback; copy and paste UI; preview.
-Accept: a plan with frames, text and instances renders correctly in a blank file; messy replies in fixtures are parsed; failed runs leave nothing behind.
+Accept: a plan renders native frames, text and shapes in a blank Design draft. A second fixture creates an instance and a copy in a draft seeded with those source layers. Messy replies in fixtures parse, and failed runs clean up their generated layers.
 
 ## Phase 2: Providers
 Tasks: provider types and registry; adapters; model list and picker; key storage; repair loop; cancel; error display; domain declarations.
