@@ -6,7 +6,7 @@
 ## TypeScript
 - `strict`, plus `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride` in `tsconfig.base.json`.
 - No `any`. If unavoidable, add `// why:` with the reason.
-- Named exports only. No default exports (Svelte components excepted).
+- Use named exports. Svelte components and tool configuration files may use required default exports.
 - Prefer `type` for data shapes inferred from Zod. Use `interface` for contracts that others implement.
 - Use `unknown` for external data and narrow with the schema.
 - Exhaustive `switch` on unions with a `never` check.

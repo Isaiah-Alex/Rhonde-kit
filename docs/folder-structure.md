@@ -8,14 +8,14 @@ rhonde-kit/
   AGENTS.md  README.md  LICENSE  CONTRIBUTING.md
   package.json            npm workspaces
   tsconfig.base.json      strict settings shared by all packages
-  eslint.config.js  vitest.workspace.ts  .nvmrc  .gitignore
+  eslint.config.js  vitest.config.ts  .nvmrc  .gitignore
   manifest.json           Figma manifest (main -> dist/plugin.js, ui -> dist/ui.html)
   scripts/
     build.mjs             esbuild for plugin, Vite for ui, writes dist/
     check-boundaries.mjs  fails on illegal imports between packages
     gen-schema.mjs        writes docs/generated/plan.schema.json from core
   docs/                   see docs/README.md
-  .agents/skills/         agent skills (SKILL.md per folder)
+  skills/                 agent skills (SKILL.md per folder)
   tests/
     fixtures/plans/       valid and invalid plan JSON
     fixtures/inspections/ sample inspection output

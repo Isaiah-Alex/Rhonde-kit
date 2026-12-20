@@ -1,0 +1,17 @@
+{
+  "name": "@rhonde-kit/ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings"
+  },
+  "dependencies": {
+    "svelte": "5.61.1"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
+    "svelte-check": "4.7.6",
+    "vite-plugin-singlefile": "2.3.4"
+  }
+}

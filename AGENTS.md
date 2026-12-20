@@ -26,7 +26,7 @@ Rhonde Kit is an open-source Figma plugin. It turns structured JSON design plans
 
 ## Hard rules
 1. Respect package boundaries in `docs/architecture.md`. `core` imports nothing from other packages. Only `plugin` calls the Figma API. Only `ui` and `providers` make network requests.
-2. TypeScript strict. No `any` without a `// why:` comment. No default exports.
+2. TypeScript strict. No `any` without a `// why:` comment. Use named exports except where Svelte or a tool's config loader requires a default.
 3. Validate every model reply with the `core` schema before use. A reply is untrusted input.
 4. Read the official docs (`docs/references.md`) before using any Figma, provider or library API. Do not rely on memory for method names, model names or limits.
 5. Never delete or overwrite a user's layers without a preview and approval. On a failed run, remove only what that run created.

@@ -1,0 +1,12 @@
+{
+  "name": "@rhonde-kit/plugin",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@figma/plugin-typings": "1.142.0"
+  }
+}

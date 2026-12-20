@@ -23,7 +23,7 @@ Every doc starts with **Read when** and **Related**. Load only what your task ne
 | [DECISIONS.md](DECISIONS.md) | Dated decision log |
 | [references.md](references.md) | Official documentation links |
 
-Skills live in `.agents/skills/`. Each skill lists the docs it depends on.
+Skills live in `skills/`. Each skill lists the docs it depends on.
 
 ## Doc rules
 - A fact lives in one doc. Other docs link to it.
