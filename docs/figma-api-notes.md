@@ -1,0 +1,44 @@
+# Figma API notes
+
+> **Read when:** writing code in `packages/plugin` or editing `manifest.json`.
+> **Related:** [architecture.md](architecture.md), [references.md](references.md), [security-privacy.md](security-privacy.md)
+
+These notes are reminders, not the source of truth. Check [references.md](references.md) before using any method. Record anything you find that differs in [DECISIONS.md](DECISIONS.md).
+
+## Manifest
+- `main` points to the sandbox bundle and `ui` to the single-file UI.
+- `documentAccess` is `dynamic-page`. Use the async variants of document-reading methods (for example `getNodeByIdAsync`, `loadAsync` on pages).
+- `networkAccess.allowedDomains` lists every AI domain with its scheme. Add a `reasoning` string. Use `devAllowedDomains` for local development only.
+- Keep permissions minimal. Request only what a shipped feature uses.
+
+## Sandbox and UI
+- Open the UI with theme colours enabled so Figma's theme variables are available. See [ui-guidelines.md](ui-guidelines.md).
+- UI to plugin: `parent.postMessage({ pluginMessage }, '*')`. Plugin to UI: `figma.ui.postMessage`.
+- Network requests go through the UI iframe.
+
+## Rendering
+- Load every font with `figma.loadFontAsync` before setting text. Report a missing font and offer a fallback.
+- Set Auto Layout mode before sizing and padding. Set sizing modes (`HUG`, `FILL`, `FIXED`) after the node is appended to its parent.
+- A child cannot use `FILL` unless its parent has Auto Layout.
+- Collapsed or clipped containers can leave a screen with a header and navigation but no body content. After rendering a screen, check that frames with children have non-zero size and that clipping does not hide content. See the diagnostics in `plugin/src/render`.
+- Create nodes inside a run, track their IDs in the run log, and remove them on failure.
+
+## Variables and styles
+- Variables belong to collections with modes. A plan may ask for more modes than the user's Figma plan allows. Catch that error, continue with available modes and report it.
+- Bind variables to fields with the variable-binding methods. Check the API reference for which fields are bindable.
+- Create text, paint and effect styles before nodes that reference them.
+
+## Components
+- Create components, then component sets from variants, then instances. Property overrides apply to instances, not to the main component.
+- Instances of components from other files may be unavailable. Report and skip.
+
+## Prototype
+- Reactions are set with the async reactions method on the source node. Trigger and action shapes are in the API reference.
+- Validate that destination frames exist before setting reactions.
+
+## Storage
+- `figma.clientStorage` is async, private to the plugin and size-limited. Wrap all access in `plugin/src/storage`. It is not encrypted.
+
+## Selection
+- A changed selection invalidates a pending preview.
+- Do not run two renders at once.

@@ -1,0 +1,36 @@
+# UI screens and flows
+
+> **Read when:** building or changing a screen.
+> **Related:** [ui-guidelines.md](ui-guidelines.md), [providers.md](providers.md), [architecture.md](architecture.md)
+
+## Navigation
+Bottom tab bar: Create, Inspect, Prototype, History, Settings. Connection status is shown in the header of Create.
+
+## Create
+Inputs: mode (Existing design system, From scratch, Edit), request text, scope (selection, page), AI source.
+Actions: Generate, or Copy prompt when the source is Copy and paste.
+Flow: Generate → progress → Preview. Copy and paste: Copy prompt → paste reply field → Check → Preview.
+
+## Preview
+Shows what will be created, changed and reused, counts of nodes, and any warnings (missing fonts, plan-limit issues). Buttons: Create in Figma, Back, Copy fix request (when invalid). Nothing is created before Create in Figma.
+
+## Inspect
+Inspect selection or design system. Output is JSON shown in a code box with Copy and Download. Used for copy and paste workflows.
+
+## Prototype
+Pick source screens (selection), describe flow or choose automatic. Same AI source choices as Create. Shows a list of planned links, then Apply.
+
+## History
+List of past runs from the run log with time, mode, status and counts. Actions: export log, undo a run (removes layers it created, with confirmation).
+
+## Settings
+- Connections: list of providers, status, Add key, Remove key, Test. Notice about data sent and free-tier terms.
+- Model: picker with Free and Paid labels and a Refresh button.
+- Behaviour: key storage (remember or session only), history size, limits.
+- About: version, licence, links.
+
+## Connect (first run)
+Choose how to use AI: Copy and paste (no setup), Free provider, or Own API key. Works without any account.
+
+## Error copy
+Use the same short pattern: what happened, why if known, what to try. Example: "The AI reply was not valid JSON. Copy the fix request and send it back."
