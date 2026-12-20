@@ -1,0 +1,79 @@
+import { appError, err, readPluginMessageEnvelope } from '@rhonde-kit/core';
+import type { AppError, ReplyValue, Result, UiRequest } from '@rhonde-kit/core';
+
+type Request = UiRequest extends infer T ? (T extends UiRequest ? Omit<T, 'id'> : never) : never;
+type Reply = Result<ReplyValue, AppError>;
+type Pending = {
+  resolve: (result: Reply) => void;
+  timer: number;
+  progress?: (completed: number, total: number) => void;
+};
+
+export class PluginBridge {
+  private readonly pending = new Map<string, Pending>();
+  private sequence = 0;
+  private disposed = false;
+
+  constructor(private readonly onContextChanged: () => void) {
+    window.addEventListener('message', this.receive);
+  }
+
+  request(message: Request, progress?: Pending['progress']): Promise<Reply> {
+    if (this.disposed)
+      return Promise.resolve(err(appError('DISCONNECTED', 'The plugin window closed.')));
+    const id = `ui-${++this.sequence}`;
+    return new Promise((resolve) => {
+      this.pending.set(id, { resolve, timer: this.timeout(id), ...(progress ? { progress } : {}) });
+      try {
+        window.parent.postMessage({ pluginMessage: { ...message, id } }, '*');
+      } catch {
+        this.settle(id, err(appError('DISCONNECTED', 'Figma could not receive the request.')));
+      }
+    });
+  }
+
+  dispose(): void {
+    this.disposed = true;
+    window.removeEventListener('message', this.receive);
+    for (const id of this.pending.keys())
+      this.settle(id, err(appError('DISCONNECTED', 'The plugin window closed.')));
+  }
+
+  private timeout(id: string): number {
+    return window.setTimeout(() => {
+      this.settle(
+        id,
+        err(
+          appError('DISCONNECTED', 'Figma timed out. Check the canvas or run log before retrying.'),
+        ),
+      );
+    }, 60_000);
+  }
+
+  private settle(id: string, result: Reply): void {
+    const request = this.pending.get(id);
+    if (request) {
+      window.clearTimeout(request.timer);
+      this.pending.delete(id);
+      request.resolve(result);
+    }
+  }
+
+  private readonly receive = (event: MessageEvent<unknown>): void => {
+    if (event.source !== window.parent) return;
+    const message = readPluginMessageEnvelope(event.data);
+    if (!message) return;
+    if (message.kind === 'context-changed') {
+      this.onContextChanged();
+    } else if (message.kind === 'reply') {
+      this.settle(message.id, message.result);
+    } else {
+      const request = this.pending.get(message.id);
+      if (request) {
+        window.clearTimeout(request.timer);
+        request.timer = this.timeout(message.id);
+        request.progress?.(message.completed, message.total);
+      }
+    }
+  };
+}

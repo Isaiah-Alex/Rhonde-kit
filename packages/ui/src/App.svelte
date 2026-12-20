@@ -1,19 +1,271 @@
+<script lang="ts">
+  import { onDestroy } from 'svelte';
+  import { buildPrompt, buildRepairPrompt, extractJson, validatePlan } from '@rhonde-kit/core';
+  import type {
+    Inspection,
+    InspectionScope,
+    Preview as PlanPreview,
+    RunRecord,
+    ValidationError,
+  } from '@rhonde-kit/core';
+  import { PluginBridge } from './services/bridge';
+  import { copyText } from './services/clipboard';
+  import Create from './screens/Create.svelte';
+  import History from './screens/History.svelte';
+  import Inspect from './screens/Inspect.svelte';
+  import Preview from './screens/Preview.svelte';
+
+  const tabs = ['Create', 'Inspect', 'History'] as const;
+  type Tab = (typeof tabs)[number];
+  let tab: Tab = $state('Create');
+  let reply = $state('');
+  let brief = $state('');
+  let minimal = $state(true);
+  let scope: InspectionScope = $state('page');
+  let prompt = $state('');
+  let repair = $state('');
+  let issues: ValidationError[] = $state([]);
+  let preview: PlanPreview | undefined = $state();
+  let inspection: Inspection | undefined = $state();
+  let runs: RunRecord[] = $state([]);
+  let undo: { previewId: string; names: string[] } | undefined = $state();
+  let status = $state('');
+  let failed = $state(false);
+  let busy = $state(false);
+  let revision = 0;
+
+  function tell(message: string, error = false): void {
+    status = message;
+    failed = error;
+  }
+
+  function invalidate(): void {
+    revision++;
+    if (preview || undo) tell('The Figma context changed. Review your changes again.');
+    preview = undefined;
+    undo = undefined;
+  }
+
+  const bridge = new PluginBridge(invalidate);
+  onDestroy(() => bridge.dispose());
+
+  async function work(message: string, action: () => Promise<void>): Promise<void> {
+    if (busy) return;
+    busy = true;
+    tell(message);
+    try {
+      await action();
+    } catch {
+      tell('The action could not finish. Try again.', true);
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function inspect(scope: InspectionScope, forPrompt = false): Promise<void> {
+    await work('Reading Figma…', async () => {
+      const expected = revision;
+      const response = await bridge.request({ type: 'inspect', scope });
+      if (!response.ok) return tell(response.error.message, true);
+      if (response.value.type !== 'inspection')
+        return tell('Figma returned an unexpected result.', true);
+      if (expected !== revision) return tell('The Figma context changed. Inspect again.');
+      inspection = response.value.inspection;
+      if (!forPrompt) return tell('Inspection ready.');
+      const result = buildPrompt(brief, inspection, { minimal });
+      if (!result.ok) return tell(result.error.message, true);
+      prompt = result.value;
+      tell('Prompt ready to copy.');
+    });
+  }
+
+  async function copy(text: string): Promise<void> {
+    const copied = await copyText(text);
+    tell(
+      copied ? 'Copied to clipboard.' : 'Select the text and copy it with your keyboard.',
+      !copied,
+    );
+  }
+
+  function changeReply(value: string): void {
+    reply = value;
+    preview = undefined;
+    issues = [];
+    repair = '';
+    revision++;
+    tell('');
+  }
+
+  async function check(): Promise<void> {
+    await work('Checking the plan…', async () => {
+      preview = undefined;
+      repair = '';
+      issues = [];
+      const extracted = extractJson(reply);
+      if (!extracted.ok) {
+        repair = buildRepairPrompt([
+          { code: extracted.error.code, path: '', message: extracted.error.message },
+        ]);
+        return tell(extracted.error.message, true);
+      }
+      const plan = validatePlan(extracted.value);
+      if (!plan.ok) {
+        issues = plan.error;
+        repair = buildRepairPrompt(plan.error);
+        return tell('Review the plan errors below.', true);
+      }
+      const expected = revision;
+      const response = await bridge.request({ type: 'prepare', plan: extracted.value });
+      if (!response.ok) return tell(response.error.message, true);
+      if (response.value.type !== 'preview')
+        return tell('Figma returned an unexpected result.', true);
+      if (expected !== revision) return tell('The Figma context changed. Check the plan again.');
+      preview = response.value;
+      tell('Review the plan before creating layers.');
+    });
+  }
+
+  function move(tabName: Tab): void {
+    tab = tabName;
+    tell('');
+    if (tabName === 'History') void work('Loading run history…', refreshHistory);
+  }
+
+  async function refreshHistory(): Promise<void> {
+    const response = await bridge.request({ type: 'history' });
+    if (!response.ok) tell(response.error.message, true);
+    else if (response.value.type === 'history') {
+      runs = response.value.runs;
+      tell('');
+    }
+  }
+
+  async function create(previewId: string): Promise<void> {
+    await work('Creating layers…', async () => {
+      const response = await bridge.request({ type: 'render', previewId }, (count, total) => {
+        tell(`Created ${count} of ${total} planned layers…`);
+      });
+      preview = undefined;
+      if (!response.ok) return tell(response.error.message, true);
+      if (response.value.type !== 'run') return tell('Figma returned an unexpected result.', true);
+      const { run } = response.value;
+      runs = [run, ...runs.filter((item) => item.id !== run.id)];
+      const count = `Created ${run.nodeCount} ${run.nodeCount === 1 ? 'layer' : 'layers'} in Figma.`;
+      tell([count, ...run.warnings].join(' '));
+    });
+  }
+
+  async function showUndo(runId: string): Promise<void> {
+    await work('Checking generated layers…', async () => {
+      const expected = revision;
+      const response = await bridge.request({ type: 'preview-undo', runId });
+      if (!response.ok) return tell(response.error.message, true);
+      if (response.value.type !== 'undo-preview' || expected !== revision)
+        return tell('Review the undo again.');
+      undo = response.value;
+      tell('');
+    });
+  }
+
+  async function confirmUndo(previewId: string): Promise<void> {
+    await work('Removing approved layers…', async () => {
+      const response = await bridge.request({ type: 'undo', previewId });
+      undo = undefined;
+      if (!response.ok) return tell(response.error.message, true);
+      if (response.value.type !== 'run') return tell('Figma returned an unexpected result.', true);
+      const { run } = response.value;
+      runs = runs.map((item) => (item.id === run.id ? run : item));
+      tell(
+        run.status === 'undone'
+          ? 'Generated layers removed.'
+          : 'Eligible layers removed. See the run log for details.',
+      );
+    });
+  }
+</script>
+
 <main>
-  <h1>Hello from Rhonde Kit</h1>
-  <p>The plugin is running in Figma.</p>
+  <nav aria-label="Rhonde Kit">
+    {#each tabs as item (item)}
+      <button
+        type="button"
+        aria-current={tab === item ? 'page' : undefined}
+        disabled={busy}
+        onclick={() => move(item)}
+      >
+        {item}
+      </button>
+    {/each}
+  </nav>
+  <div class="status" class:failed role="status">{status}</div>
+
+  {#if tab === 'Create'}
+    {#if preview}
+      <Preview
+        {preview}
+        {busy}
+        create={() => preview && void create(preview.previewId)}
+        back={() => {
+          preview = undefined;
+          tell('');
+        }}
+      />
+    {:else}
+      <Create
+        bind:brief
+        bind:scope
+        bind:minimal
+        {prompt}
+        {reply}
+        {repair}
+        {issues}
+        {busy}
+        prepare={() => void inspect(scope, true)}
+        check={() => void check()}
+        copy={(text: string) => void copy(text)}
+        {changeReply}
+      />
+    {/if}
+  {:else if tab === 'Inspect'}
+    <Inspect
+      {inspection}
+      {busy}
+      inspect={(selected: InspectionScope) => void inspect(selected)}
+      copy={(text: string) => void copy(text)}
+    />
+  {:else}
+    <History
+      {runs}
+      {undo}
+      {busy}
+      previewUndo={(id: string) => void showUndo(id)}
+      confirm={(id: string) => void confirmUndo(id)}
+      cancel={() => {
+        undo = undefined;
+      }}
+    />
+  {/if}
 </main>
 
 <style>
   main {
     padding: var(--rk-space-4);
   }
-
-  h1 {
-    margin: 0 0 var(--rk-space-2);
-    font-size: var(--rk-title);
+  nav {
+    display: flex;
+    gap: var(--rk-space-2);
   }
-
-  p {
-    margin: 0;
+  nav button {
+    flex: 1;
+  }
+  nav [aria-current] {
+    border-color: var(--rk-accent);
+  }
+  .status {
+    margin-top: var(--rk-space-2);
+    overflow-wrap: anywhere;
+  }
+  .status.failed {
+    color: var(--rk-danger);
   }
 </style>

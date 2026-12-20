@@ -1,0 +1,81 @@
+:root {
+  --rk-muted: var(--figma-color-text-secondary);
+  --rk-danger: var(--figma-color-text-danger);
+  --rk-small: 12px;
+}
+
+section,
+label {
+  display: grid;
+  gap: var(--rk-space-2);
+}
+
+section,
+ul {
+  margin-top: var(--rk-space-2);
+}
+h2,
+p {
+  margin: 0;
+}
+h2 {
+  font-size: var(--rk-title);
+}
+ul {
+  margin-bottom: 0;
+  padding-inline-start: var(--rk-space-4);
+}
+
+button,
+select,
+textarea {
+  border: 1px solid var(--rk-border);
+  background: var(--rk-bg);
+  color: var(--rk-text);
+  border-radius: var(--rk-radius);
+  font: inherit;
+  padding: var(--rk-space-2);
+}
+
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  resize: vertical;
+  overflow-wrap: anywhere;
+}
+
+button {
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+:where(button, input, select, summary, textarea):focus-visible {
+  outline: 2px solid var(--rk-focus);
+  outline-offset: 1px;
+}
+
+button.primary {
+  background: var(--rk-accent);
+  color: var(--rk-on-accent);
+}
+.actions {
+  display: flex;
+  gap: var(--rk-space-2);
+  flex-wrap: wrap;
+}
+.sticky {
+  position: sticky;
+  bottom: 0;
+  background: var(--rk-bg);
+  padding-block: var(--rk-space-2);
+}
+.clipboard-buffer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+}

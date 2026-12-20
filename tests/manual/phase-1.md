@@ -1,0 +1,17 @@
+# Phase 1 Desktop verification
+
+Build with `npm run build` and run **Rhonde Kit** from the repository manifest in a blank Figma Design draft. Use the [plan fixtures](../fixtures/plans/README.md).
+
+1. Paste `valid-basic-nodes.json` in **Create** and click **Check plan**. Expect four entries in Preview and an empty layer list in Figma. Click **Create in Figma** and verify the frame contains editable text, a rectangle and an ellipse. Check the vertical spacing, dividers, padding and layer names.
+2. Seed the draft with a local component named **Status badge** and a frame named **Reference card**. Paste `valid-existing-resources.json`, preview and create. Expect a linked instance and a new copy of the reference frame. Check that the seeded layers remain intact.
+3. Inspect a selection, then a page or design system. Expect JSON with reported IDs and resource names. Open **Create**, enter a request, choose a scope and prepare a prompt. Check both copy and the structure-only setting.
+4. Paste a fenced reply from the [reply fixtures](../fixtures/replies/). Expect a preview. Paste the truncated reply and duplicate-key plan. Expect an error and a copyable repair request.
+5. Check a valid plan, then change the Figma selection or page. Expect the preview to close. Replace the text font family with an unavailable font and check again. Expect a font error with no new layers.
+6. Open **History**, export the run log and review undo for a generated run. Cancel once, then approve removal from the review list. Confirm only the generated layers were removed. Repeat after adding an unrelated layer inside a generated frame. That layer must survive.
+7. Test a reference to an existing color or number variable. Confirm the generated layer uses the value in its destination mode and that the variable can still be edited independently.
+
+The router's automated failure test forces a create call to fail midway through a run and verifies cleanup. Record Desktop results below by step, with the app version if available.
+
+## Verification status
+
+On 20 December 2026, the initial Desktop launch rejected an import-like marker in a bundled dependency comment. The build now strips those comments and verifies that the sandbox script starts in a local VM with runtime code generation disabled. The rebuilt plugin's Desktop launch and canvas checks remain unverified.

@@ -6,6 +6,8 @@
 ## Navigation
 Bottom tab bar: Create, Inspect, Prototype, History, Settings. Connection status is shown in the header of Create.
 
+Phase 1 exposes Create, Inspect and History. Create prepares a prompt to copy, checks a pasted reply or plan and shows an inline preview. History exports the local log and previews the generated layers eligible for removal before confirmation.
+
 ## Create
 Inputs: mode (Existing design system, From scratch, Edit), request text, scope (selection, page), AI source.
 Actions: Generate, or Copy prompt when the source is Copy and paste.
