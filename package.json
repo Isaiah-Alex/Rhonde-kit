@@ -16,7 +16,10 @@
     "typecheck": "tsc -p tsconfig.json && npm run typecheck --workspaces",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
-    "format:check": "prettier --check package.json tsconfig*.json packages tests vitest.config.ts eslint.config.js"
+    "build": "node scripts/build.mjs",
+    "check:boundaries": "node scripts/check-boundaries.mjs",
+    "gen:schema": "node scripts/gen-schema.mjs",
+    "format:check": "prettier --check package.json tsconfig*.json packages scripts tests vitest.config.ts eslint.config.js"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
