@@ -37,16 +37,14 @@ Inspection output must be trimmed to fit a model's context (see [prompts.md](pro
 | `TEXT` | Headings, labels, values |
 | `RECTANGLE` | Backgrounds, dividers, shapes |
 | `ELLIPSE` | Circles and indicators |
-| `COMPONENT` | Reusable component |
-| `COMPONENT_SET` | Collection of variants |
-| `INSTANCE` | Use of an existing or new component |
+| `INSTANCE` | Use of an existing component or component set |
 | `COPY` | Reuse a supported existing layer or structure |
 
 ## Layout properties (phase 1)
 Vertical and horizontal Auto Layout, nested frames, fixed size, hug contents, fill container, alignment, individual padding, item spacing, content distribution, absolute positioning inside supported layouts, content clipping, corner radii.
 
 ## Visual properties (phase 1 basics, phase 3 tokens)
-Solid colours, linear gradients, borders, shadows, font family, size and weight (phase 1). Paint, text and effect styles, and variable bindings (phase 3). Existing styles and variables can be referenced from phase 1.
+Phase 1 supports solid colours, linear gradients, borders, shadows, font family, style and size. It applies existing paint, text and effect styles and resolves current variable values in the destination. New styles, new variables and live variable binding arrive in Phase 3.
 
 ## Components (phase 1 reuse, phase 3 creation)
 Reference existing components by ID and apply supported property and text overrides (phase 1). Create components, component sets and variants (phase 3).
