@@ -40,19 +40,29 @@ export async function buildPlugin({
   const problems = checkBoundaries();
   if (problems.length) throw new Error(problems.join('\n'));
 
+  const plugin = await buildSandbox();
+  const html = await buildUi(entry, define);
+  await mkdir(directory, { recursive: true });
+  await writeFile(join(directory, 'plugin.js'), plugin);
+  await writeFile(join(directory, 'ui.html'), html);
+}
+
+export async function buildSandbox() {
   const plugin = await bundleSandbox({
     entryPoints: [join(root, 'packages/plugin/src/main.ts')],
-    outfile: join(directory, 'plugin.js'),
     bundle: true,
     format: 'iife',
     platform: 'browser',
     target: 'es2018',
+    // Figma's sandbox scans the bundle for import expressions, including in comments.
+    minifyWhitespace: true,
     write: false,
   });
-  const html = await buildUi(entry, define);
-  await mkdir(directory, { recursive: true });
-  await writeFile(join(directory, 'plugin.js'), plugin.outputFiles[0].contents);
-  await writeFile(join(directory, 'ui.html'), html);
+  const code = plugin.outputFiles[0].text;
+  if (/\bimport\s*\(/.test(code)) {
+    throw new Error('The Figma sandbox bundle contains an import expression.');
+  }
+  return code;
 }
 
 if (import.meta.main) {

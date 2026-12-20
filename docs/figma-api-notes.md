@@ -17,6 +17,7 @@ These notes are reminders, not the source of truth. Check [references.md](refere
 - Open the UI with theme colours enabled so Figma's theme variables are available. See [ui-guidelines.md](ui-guidelines.md).
 - UI to plugin: `parent.postMessage({ pluginMessage }, '*')`. Plugin to UI: `figma.ui.postMessage`.
 - Network requests go through the UI iframe.
+- Build the sandbox as a single script with comments stripped except for legal notices. Figma Desktop rejected an import-like string inside an emitted dependency comment during the Phase 1 smoke test.
 
 ## Rendering
 - Load every font with `figma.loadFontAsync` before setting text. Report a missing font and offer a fallback.
