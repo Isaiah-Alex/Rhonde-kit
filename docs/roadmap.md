@@ -7,7 +7,7 @@ Do phases in order. A phase ends only when its acceptance checks pass. Do not st
 
 ## Phase 0: Spikes and setup
 Tasks: workspace and tooling; manifest and a hello-world plugin that loads in Figma; provider browser-request tests; record results.
-Accept: plugin loads in Figma desktop; `npm run typecheck lint test build check:boundaries` pass; the provider table in [providers.md](providers.md) is filled.
+Accept: plugin loads in Figma Desktop. `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` and `npm run check:boundaries` pass. The [provider table](providers.md) distinguishes authenticated iframe results from documented restrictions and preflight diagnostics.
 
 ## Phase 1: Core engine and copy and paste
 Tasks: plan schema v1 core (nodes, layout, visuals); validation; JSON extraction; context trimming; prompt builder; inspect; render for the node types; run log and rollback; copy and paste UI; preview.

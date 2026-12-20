@@ -4,18 +4,19 @@
 > **Related:** [roadmap.md](roadmap.md), [workflow.md](workflow.md)
 
 Current phase: **0**
-Next: **T0.1**
+Next: **T0.4 desktop import and launch**, then **T0.5 authenticated iframe checks**.
 
 Status values: `todo`, `doing`, `done`, `blocked`, `unverified`.
 
 | ID | Phase | Task | Status | Notes |
 | --- | --- | --- | --- | --- |
-| T0.1 | 0 | Create workspace: root package.json, tsconfig.base.json, eslint, vitest, .nvmrc, package folders | todo | |
-| T0.2 | 0 | Add scripts: build, check-boundaries, gen-schema (stubs) | todo | |
-| T0.3 | 0 | Create neutral sample plans in `tests/fixtures/plans/` from `docs/capabilities.md` | todo | |
-| T0.4 | 0 | manifest.json and hello-world plugin with Svelte UI loading in Figma | todo | Needs user to import in Figma |
-| T0.5 | 0 | Provider browser-request spikes; fill table in providers.md | todo | Needs user keys, run locally |
-| T0.6 | 0 | Record results and choices in DECISIONS.md | todo | |
+| T0.1 | 0 | Create workspace: root package.json, tsconfig.base.json, eslint, vitest, .nvmrc, package folders | done | Pinned dependencies and clean npm install verified |
+| T0.2 | 0 | Add scripts: build, check-boundaries, gen-schema (stubs) | done | Build and boundary checks pass. Schema command reports the Phase 1 dependency |
+| T0.3 | 0 | Create neutral sample plans in `tests/fixtures/plans/` from `docs/capabilities.md` | done | JSON and intended failure conditions checked. Schema and rendering checks are pending |
+| T0.4 | 0 | manifest.json and hello-world plugin with Svelte UI loading in Figma | unverified | Both bundles verified locally. Figma's file picker kept Open disabled for the selected manifest. [Desktop checklist](../tests/manual/hello-world.md) |
+| T0.5a | 0 | Build and verify the provider connection harness | done | Three isolated builds, mock request tests, terminal preflights and documentation results recorded |
+| T0.5b | 0 | Run authenticated provider requests in the Figma iframe | unverified | Requires Desktop import and an eligible provider key. [Provider checklist](../tests/manual/provider-spike.md) |
+| T0.6 | 0 | Record results and choices in DECISIONS.md | done | Tooling, manifest and provider decisions recorded. Desktop results stay pending in T0.4 and T0.5b |
 | T1.1 | 1 | core: Result, AppError, message types | todo | |
 | T1.2 | 1 | core: plan schema v1 (nodes, layout, visuals) as Zod + validation + tests | todo | See capabilities.md |
 | T1.3 | 1 | core: extract-json + messy reply fixtures | todo | |
