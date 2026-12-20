@@ -10,3 +10,7 @@ The manifest uses a local development ID, following [Figma's starter template](h
 4. Open the development console and check for errors during launch. Verify that the blank draft still has zero layers.
 
 Record the app and OS versions, which steps passed, and any sanitized error text. Plan fixtures are in [tests/fixtures/plans](../fixtures/plans/README.md) for later schema and rendering checks.
+
+## Result
+
+On 20 December 2026, the user confirmed the Figma Desktop import and launch with a screenshot. The dark-mode panel showed both expected lines without visible clipping. Light mode, relaunch, developer console output, and the layer count remain unverified.
