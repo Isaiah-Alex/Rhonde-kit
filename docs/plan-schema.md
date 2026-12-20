@@ -5,6 +5,8 @@
 
 The Zod schema in `core/src/schema` is the single source of truth. TypeScript types are inferred from it. JSON Schema is generated from it by `scripts/gen-schema.mjs` (check the current Zod docs for the export method).
 
+The [Phase 0 fixtures](../tests/fixtures/plans/README.md) capture intended examples using documented fields. The executable schema and generation command become available in Phase 1.
+
 ## Compatibility
 - The format starts at version 1. After the first release, changes are additive.
 - A breaking change needs a decision in [DECISIONS.md](DECISIONS.md), a version bump and an upgrade function for the previous version.

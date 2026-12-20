@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "nodes": [
+    { "key": "statusCard", "type": "FRAME" },
+    { "key": "statusHeading", "type": "TEXT" },
+    { "key": "cardDivider", "type": "RECTANGLE" },
+    { "key": "statusIndicator", "type": "ELLIPSE" }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "nodes": [
+    { "key": "badgeInstance", "type": "INSTANCE" },
+    { "key": "referenceCardCopy", "type": "COPY" }
+  ]
+}
