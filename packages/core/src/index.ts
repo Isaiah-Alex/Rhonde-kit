@@ -9,6 +9,7 @@ export { validatePlan } from './validate/validate-plan';
 export type { ValidPlan, ValidationError } from './validate/validate-plan';
 export { maxPlanDepth, maxPlanNodes, maxReplyLength } from './validate/limits';
 export { extractJson } from './parse/extract-json';
+export { buildPrompt, buildRepairPrompt } from './prompts/build-prompt';
 export type {
   Detail,
   Inspection,

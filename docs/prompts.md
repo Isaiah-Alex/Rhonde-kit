@@ -13,7 +13,7 @@ All prompt text lives in `core/src/prompts`. It is code: versioned, tested and r
 5. Selection context (trimmed)
 6. The user's request
 
-Reserve output tokens first, then fit context in the rest. Trim priority: keep the selection, then components used in it, then styles and variables, then the rest of the catalogue.
+The manual flow uses a 32,000-byte budget and reserves 8,000 bytes for the reply. Keep the inspection scope first, then resources used in it, then other styles and variables, then the rest of the catalogue. The structure-only option exports names, types and IDs without layer or resource details in the prompt.
 
 ## Common rules
 - Return only JSON that matches the supplied schema. No prose, no code fences.
