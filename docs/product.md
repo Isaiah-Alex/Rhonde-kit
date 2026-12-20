@@ -18,7 +18,7 @@ Rhonde Kit is a Figma plugin. A designer describes what they want. An AI (or the
 | Option | Cost to user | Phase |
 | --- | --- | --- |
 | Copy and paste to any chat app | Free | 1 |
-| Free provider keys (Google AI Studio, OpenRouter free models, OpenCode) | Free with limits | 2 |
+| Free provider keys (Google AI Studio, OpenRouter free models) | Free with limits | 2 |
 | Paid API keys (OpenAI, Anthropic, others) | Pay per use | 2 |
 | Sign in with ChatGPT through the companion app | Eligible paid plan | 4 |
 | Local models (Ollama, LM Studio) | Free | 4 |

@@ -33,7 +33,7 @@ interface GenerateResult { text: string; finish: 'stop' | 'length' | 'other'; us
 | `local.ts` | Ollama, LM Studio through the companion or direct if allowed | 4 |
 
 ## Rules
-1. Browser requests from the plugin iframe have a null origin. A provider that blocks them is not usable until Phase 0 records a workaround.
+1. Requests from the plugin iframe have a null origin. Confirm CSP, CORS and the provider's client credential policy before considering direct requests.
 2. Record every Phase 0 test result in the table below and in [DECISIONS.md](DECISIONS.md).
 3. Declare each provider domain in `manifest.json` `networkAccess.allowedDomains` with a `reasoning` string.
 4. Model lists: fetch from the provider where possible, cache briefly, fall back to a small built-in list. Free models change often. Never rely on a fixed list alone.
@@ -43,14 +43,16 @@ interface GenerateResult { text: string; finish: 'stop' | 'length' | 'other'; us
 8. If `capabilities.structuredOutput` is true, request JSON output. Always validate anyway.
 9. Never use a consumer chat subscription login for Claude. Sign in with ChatGPT is phase 4 and only through the companion, following OpenAI's current developer docs.
 
-## Phase 0 results (fill in)
+## Phase 0 results
+
+Terminal preflights used `Origin: null` and the proposed POST header names. They sent no key or prompt. The authenticated iframe rows remain pending a Figma Desktop run. See the [manual checklist](../tests/manual/provider-spike.md).
 | Provider | Works from plugin iframe | Extra headers or settings | Date | Notes |
 | --- | --- | --- | --- | --- |
-| OpenAI | | | | |
-| Anthropic | | | | Check docs for browser-access header |
-| Gemini (AI Studio) | | | | |
-| OpenRouter | | | | |
-| OpenCode | | | | Check current terms and free model list |
+| OpenAI | Documented backend requirement for standard keys | Server-side secret storage | 2026-12-20 | [API authentication guidance](https://developers.openai.com/api/reference/overview#authentication) |
+| Anthropic | Unverified | `anthropic-dangerous-direct-browser-access: true`, `anthropic-version: 2023-06-01`, workspace browser access | 2026-12-20 | Terminal preflight returned HTTP 200, origin `*`, and accepted the requested headers. A live request can incur a charge. [Authentication](https://platform.claude.com/docs/en/manage-claude/authentication#browser-based-applications) |
+| Gemini (AI Studio) | Unverified | `x-goog-api-key` | 2026-12-20 | Terminal preflight for `gemini-3.8-flash` returned HTTP 200, origin `null`, and accepted the requested headers. [Generate content](https://ai.google.dev/api/generate-content) |
+| OpenRouter | Unverified | Bearer key and `openrouter/free` | 2026-12-20 | Terminal preflight returned HTTP 204, origin `*`, and accepted the requested headers. [Free model router](https://openrouter.ai/openrouter/free/) |
+| OpenCode | Free chat tier limited to OpenCode clients | Paid Console access would require a separate check | 2026-12-20 | [Console model access](https://opencode.ai/docs/console/models/#endpoints) |
 
 ## Copy and paste mode
 1. **Copy prompt** builds the full prompt with `core/prompts` and puts it on the clipboard. If it is very long, offer a file download or numbered parts.
