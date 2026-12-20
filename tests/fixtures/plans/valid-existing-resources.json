@@ -1,7 +1,28 @@
 {
   "version": 1,
   "nodes": [
-    { "key": "badgeInstance", "type": "INSTANCE" },
-    { "key": "referenceCardCopy", "type": "COPY" }
+    {
+      "key": "status-summary",
+      "type": "FRAME",
+      "name": "Status summary",
+      "layout": { "direction": "HORIZONTAL", "gap": 16 },
+      "widthMode": "HUG",
+      "heightMode": "HUG"
+    },
+    {
+      "key": "badge-instance",
+      "parent": "status-summary",
+      "type": "INSTANCE",
+      "name": "Badge instance",
+      "component": { "name": "Status badge" }
+    },
+    {
+      "key": "reference-copy",
+      "parent": "status-summary",
+      "type": "COPY",
+      "name": "Reference card copy",
+      "source": { "name": "Reference card" },
+      "edits": [{ "visible": true }]
+    }
   ]
 }

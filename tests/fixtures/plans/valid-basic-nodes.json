@@ -1,9 +1,48 @@
 {
   "version": 1,
   "nodes": [
-    { "key": "statusCard", "type": "FRAME" },
-    { "key": "statusHeading", "type": "TEXT" },
-    { "key": "cardDivider", "type": "RECTANGLE" },
-    { "key": "statusIndicator", "type": "ELLIPSE" }
+    {
+      "key": "status-card",
+      "type": "FRAME",
+      "name": "Status card",
+      "width": 320,
+      "heightMode": "HUG",
+      "layout": {
+        "direction": "VERTICAL",
+        "gap": 12,
+        "padding": { "top": 16, "right": 16, "bottom": 16, "left": 16 }
+      },
+      "fills": [{ "type": "SOLID", "color": "#F5F7FA" }],
+      "radius": 12,
+      "clip": true
+    },
+    {
+      "key": "status-heading",
+      "parent": "status-card",
+      "type": "TEXT",
+      "name": "Status heading",
+      "text": "System status",
+      "font": { "family": "Inter", "style": "Regular" },
+      "fontSize": 18,
+      "fills": [{ "type": "SOLID", "color": "#20252B" }]
+    },
+    {
+      "key": "card-divider",
+      "parent": "status-card",
+      "type": "RECTANGLE",
+      "name": "Divider",
+      "widthMode": "FILL",
+      "height": 1,
+      "fills": [{ "type": "SOLID", "color": "#CDD5DF" }]
+    },
+    {
+      "key": "status-indicator",
+      "parent": "status-card",
+      "type": "ELLIPSE",
+      "name": "Status indicator",
+      "width": 16,
+      "height": 16,
+      "fills": [{ "type": "SOLID", "color": "#21835A" }]
+    }
   ]
 }

@@ -2,6 +2,12 @@ export { appError } from './errors';
 export type { AppError } from './errors';
 export { err, ok } from './result';
 export type { Result } from './result';
+export { planJsonSchema } from './schema/json-schema';
+export type { Plan, PlanNode } from './schema/plan';
+export type { PlanColor, PlanPaint, PlanScalar, PlanShadow, ResourceRef } from './schema/visuals';
+export { validatePlan } from './validate/validate-plan';
+export type { ValidPlan, ValidationError } from './validate/validate-plan';
+export { maxPlanDepth, maxPlanNodes, maxReplyLength } from './validate/limits';
 export type {
   Detail,
   Inspection,

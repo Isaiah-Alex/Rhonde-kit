@@ -1,4 +1,4 @@
 {
   "version": 9,
-  "nodes": []
+  "nodes": [{ "key": "card", "name": "Card", "type": "FRAME" }]
 }

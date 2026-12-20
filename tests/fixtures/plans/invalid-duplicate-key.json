@@ -1,7 +1,7 @@
 {
   "version": 1,
   "nodes": [
-    { "key": "statusCard", "type": "FRAME" },
-    { "key": "statusCard", "type": "TEXT" }
+    { "key": "card", "name": "Status card", "type": "FRAME" },
+    { "key": "card", "name": "Status heading", "type": "TEXT", "text": "System status" }
   ]
 }

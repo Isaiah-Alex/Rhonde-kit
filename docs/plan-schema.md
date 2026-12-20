@@ -5,7 +5,7 @@
 
 The Zod schema in `core/src/schema` is the single source of truth. TypeScript types are inferred from it. JSON Schema is generated from it by `scripts/gen-schema.mjs` (check the current Zod docs for the export method).
 
-The [Phase 0 fixtures](../tests/fixtures/plans/README.md) capture intended examples using documented fields. The executable schema and generation command become available in Phase 1.
+Run `npm run gen:schema` to write `docs/generated/plan.schema.json`. The [fixtures](../tests/fixtures/plans/README.md) include complete plans that can be pasted into Figma.
 
 ## Compatibility
 - The format starts at version 1. After the first release, changes are additive.
@@ -17,27 +17,26 @@ The [Phase 0 fixtures](../tests/fixtures/plans/README.md) capture intended examp
 ```json
 {
   "version": 1,
-  "collections": [{ "key": "color", "name": "Color", "modes": ["Light"] }],
-  "variables": [{ "key": "primary", "collection": "color", "name": "color/primary", "type": "COLOR", "values": { "Light": "#1B5E20" } }],
-  "textStyles": [{ "key": "body", "name": "Body/Medium", "font": "Inter", "weight": "Regular", "size": 14, "lineHeight": 20 }],
-  "components": [],
-  "nodes": [],
-  "reactions": [{ "from": "homeButton", "trigger": "ON_CLICK", "to": "detailsScreen" }]
+  "nodes": [
+    { "key": "screen", "name": "Status screen", "type": "FRAME", "layout": { "direction": "VERTICAL", "gap": 12 } },
+    { "key": "heading", "name": "Status heading", "type": "TEXT", "parent": "screen", "text": "All systems operational" }
+  ]
 }
 ```
 
 ## Rules
-1. Every item has a unique `key` within the plan. Items refer to each other by `key`, never by Figma ID.
-2. Existing file resources are referenced by Figma ID or name exactly as the inspection reported them.
-3. Node types: `FRAME`, `TEXT`, `RECTANGLE`, `ELLIPSE`, `COMPONENT`, `COMPONENT_SET`, `INSTANCE`, `COPY`.
-4. Colours may be hex, a variable reference, or a paint style reference. Prefer references.
-5. Limits: see [architecture.md](architecture.md). Validation reports every error it finds, not only the first.
+1. Every node has a unique `key` and a `name`. `parent` refers to a frame by its plan key. Nodes without a parent go on the active page.
+2. Existing file resources use `{ "id": "123:45" }` or `{ "name": "Status badge" }`. Use IDs for duplicate names. `INSTANCE.component` accepts an existing component or component set. `COPY.source` accepts an existing frame, text, rectangle, ellipse or instance. A copy edit's optional `targetId` is a descendant of that source.
+3. Node types are `FRAME`, `TEXT`, `RECTANGLE`, `ELLIPSE`, `INSTANCE` and `COPY`. Component, token and reaction creation are Phase 3 features.
+4. Use `widthMode` and `heightMode` to choose `FIXED`, `HUG` or `FILL`. Pixel dimensions may accompany fixed sizing. Use `absolute: true` to position a child inside Auto Layout by `x` and `y`.
+5. Fills support solid or linear-gradient paints. Colours may use `#RRGGBB`, `#RRGGBBAA`, or `{ "variable": { "id": "VariableID:1:2" } }`. The current variable value is resolved in the destination. Use `fillStyle`, `textStyle` and `effectStyle` to apply existing Figma styles.
+6. Limits are in [architecture.md](architecture.md). Validation collects structured errors and the sandbox preflights Figma resources before creating layers.
 
 ## Validation output
 `validate-plan` returns `Result<ValidPlan, ValidationError[]>`. Each error has `code`, `path` (JSON pointer), `message` and optional `hint`. Messages must be usable in a repair request sent back to the AI.
 
 ## Render order
-collections, variables, styles, components, variants, nodes, reactions. A later stage may reference earlier stages by key.
+Parents render before their children. Siblings follow their order in the plan. Existing resources and fonts are resolved in preflight.
 
 ## Adding to the schema
 Follow skill `extend-plan-schema`. Update this doc, the prompt rules and fixtures in the same change.
