@@ -9,3 +9,7 @@ Use a blank Figma Design draft and an account with an API key for the selected p
 5. Close the test panel. For a normal smoke test, run **Rhonde Kit** from the root manifest.
 
 Record the provider, model, date, Figma Desktop version, and observed outcome in [docs/providers.md](../../docs/providers.md). Terminal `OPTIONS` responses can help diagnose CORS, but the iframe result comes from step 3.
+
+## Result
+
+On 20 December 2026, the user confirmed that OpenRouter's `openrouter/free` request returned `HTTP 200 (ok)` in the Figma Desktop test panel. The key field cleared after submission. The app version was not visible in the screenshot.

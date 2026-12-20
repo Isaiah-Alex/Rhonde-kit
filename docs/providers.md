@@ -45,13 +45,13 @@ interface GenerateResult { text: string; finish: 'stop' | 'length' | 'other'; us
 
 ## Phase 0 results
 
-Terminal preflights used `Origin: null` and the proposed POST header names. They sent no key or prompt. The authenticated iframe rows remain pending a Figma Desktop run. See the [manual checklist](../tests/manual/provider-spike.md).
+Terminal preflights used `Origin: null` and the proposed POST header names. They sent no key or prompt. Authenticated results were recorded separately in Figma Desktop. See the [manual checklist](../tests/manual/provider-spike.md).
 | Provider | Works from plugin iframe | Extra headers or settings | Date | Notes |
 | --- | --- | --- | --- | --- |
 | OpenAI | Documented backend requirement for standard keys | Server-side secret storage | 2026-12-20 | [API authentication guidance](https://developers.openai.com/api/reference/overview#authentication) |
 | Anthropic | Unverified | `anthropic-dangerous-direct-browser-access: true`, `anthropic-version: 2023-06-01`, workspace browser access | 2026-12-20 | Terminal preflight returned HTTP 200, origin `*`, and accepted the requested headers. A live request can incur a charge. [Authentication](https://platform.claude.com/docs/en/manage-claude/authentication#browser-based-applications) |
 | Gemini (AI Studio) | Unverified | `x-goog-api-key` | 2026-12-20 | Terminal preflight for `gemini-3.8-flash` returned HTTP 200, origin `null`, and accepted the requested headers. [Generate content](https://ai.google.dev/api/generate-content) |
-| OpenRouter | Unverified | Bearer key and `openrouter/free` | 2026-12-20 | Terminal preflight returned HTTP 204, origin `*`, and accepted the requested headers. [Free model router](https://openrouter.ai/openrouter/free/) |
+| OpenRouter | Verified with HTTP 200 | Bearer key and `openrouter/free` | 2026-12-20 | User confirmed the authenticated result with a Figma Desktop screenshot. Terminal preflight returned HTTP 204 and origin `*`. [Free model router](https://openrouter.ai/openrouter/free/) |
 | OpenCode | Free chat tier limited to OpenCode clients | Paid Console access would require a separate check | 2026-12-20 | [Console model access](https://opencode.ai/docs/console/models/#endpoints) |
 
 ## Copy and paste mode
