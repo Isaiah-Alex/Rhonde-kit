@@ -25,4 +25,4 @@ Status values: `todo`, `doing`, `done`, `blocked`, `unverified`.
 | T1.6 | 1 | plugin: render frame, text, rectangle, ellipse | unverified | Confirm native layers and Auto Layout in a blank draft |
 | T1.7 | 1 | plugin: reuse existing components and copy layers | unverified | Confirm existing-resource fixture in a seeded draft |
 | T1.8 | 1 | plugin: run log and rollback | unverified | Automated partial-failure cleanup passes. Confirm log export and reviewed undo in Desktop |
-| T1.9 | 1 | ui: Create, Preview, Inspect screens with copy and paste flow | unverified | Sandbox boot regression test passes. Relaunch the rebuilt plugin and verify paste, preview and approval in Desktop |
+| T1.9 | 1 | ui: Create, Preview, Inspect screens with copy and paste flow | unverified | Desktop panel launch confirmed. Fixed the reported Check plan timeout by accepting replies from the top-level Figma editor. Retest preview and approval in Desktop |

@@ -16,6 +16,7 @@ These notes are reminders, not the source of truth. Check [references.md](refere
 ## Sandbox and UI
 - Open the UI with theme colours enabled so Figma's theme variables are available. See [ui-guidelines.md](ui-guidelines.md).
 - UI to plugin: `parent.postMessage({ pluginMessage }, '*')`. Plugin to UI: `figma.ui.postMessage`.
+- Figma Desktop can deliver messages from the top-level editor around the plugin wrapper. Accept that sender at `https://www.figma.com` as well as the immediate parent, and validate the message envelope and request ID.
 - Network requests go through the UI iframe.
 - Build the sandbox as a single script with comments stripped except for legal notices. Figma Desktop rejected an import-like string inside an emitted dependency comment during the Phase 1 smoke test.
 

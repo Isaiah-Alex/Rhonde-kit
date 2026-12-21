@@ -60,7 +60,9 @@ export class PluginBridge {
   }
 
   private readonly receive = (event: MessageEvent<unknown>): void => {
-    if (event.source !== window.parent) return;
+    // Desktop nests the UI in a wrapper while the top-level Figma editor sends replies.
+    const fromFigmaEditor = event.source === window.top && event.origin === 'https://www.figma.com';
+    if (event.source === null || (event.source !== window.parent && !fromFigmaEditor)) return;
     const message = readPluginMessageEnvelope(event.data);
     if (!message) return;
     if (message.kind === 'context-changed') {
