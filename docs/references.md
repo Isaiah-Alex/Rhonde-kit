@@ -13,6 +13,7 @@
 | Variables API | https://developers.figma.com/docs/plugins/api/figma-variables |
 | Dynamic page loading | https://developers.figma.com/docs/plugins/migrating-to-dynamic-loading |
 | Client storage | https://developers.figma.com/docs/plugins/api/figma-clientStorage |
+| Sandbox events and notifications (checked 2026-12-22) | https://developers.figma.com/docs/plugins/api/properties/figma-on/ and https://developers.figma.com/docs/plugins/api/properties/figma-notify/ |
 
 ## AI providers
 | Topic | Link |

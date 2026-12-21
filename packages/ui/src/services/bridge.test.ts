@@ -3,7 +3,7 @@ import { PluginBridge } from './bridge';
 
 type IncomingMessage = { source: object | null; origin: string; data: unknown };
 
-function harness() {
+function harness(report = vi.fn()) {
   let receive: ((event: IncomingMessage) => void) | undefined;
   const postMessage = vi.fn();
   const onContextChanged = vi.fn();
@@ -19,7 +19,7 @@ function harness() {
     setTimeout,
     clearTimeout,
   });
-  const bridge = new PluginBridge(onContextChanged);
+  const bridge = new PluginBridge(onContextChanged, report);
   function deliver(source: object | null, origin: string, pluginMessage: unknown): void {
     receive?.({ source, origin, data: { pluginMessage } });
   }
@@ -48,4 +48,30 @@ test('ignores unrelated windows and origins and accepts a direct parent message'
   deliver(parent, 'null', message);
   expect(onContextChanged).toHaveBeenCalledOnce();
   bridge.dispose();
+});
+
+test('ignores late diagnostics and progress after timeout', async () => {
+  vi.useFakeTimers();
+  try {
+    const report = vi.fn();
+    const { bridge, parent, deliver } = harness(report);
+    const progress = vi.fn();
+    const pending = bridge.request({ type: 'render', previewId: 'preview-1' }, progress);
+    const event = { stage: 'render', code: 'UNEXPECTED', requestId: 'ui-1' };
+    deliver(parent, 'null', { kind: 'diagnostic', event });
+    expect(report).toHaveBeenCalledWith(event, false);
+    vi.advanceTimersByTime(60000);
+    await expect(pending).resolves.toMatchObject({ ok: false, error: { code: 'DISCONNECTED' } });
+    expect(report).toHaveBeenLastCalledWith(
+      { stage: 'render', code: 'DISCONNECTED', durationMs: 60000, requestId: 'ui-1' },
+      false,
+    );
+    deliver(parent, 'null', { kind: 'diagnostic', event });
+    deliver(parent, 'null', { kind: 'progress', id: 'ui-1', completed: 1, total: 1 });
+    expect(report).toHaveBeenCalledTimes(2);
+    expect(progress).not.toHaveBeenCalled();
+    bridge.dispose();
+  } finally {
+    vi.useRealTimers();
+  }
 });

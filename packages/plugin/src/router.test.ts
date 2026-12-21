@@ -68,7 +68,7 @@ function harness() {
       return result.result;
     });
   }
-  return { request, events, layers, createRectangle, loadFontAsync };
+  return { request, events, layers, createRectangle, loadFontAsync, messages };
 }
 
 const plan = { version: 1, nodes: [{ key: 'one', name: 'First', type: 'RECTANGLE' }] };
@@ -133,4 +133,22 @@ test('concurrent requests cannot reuse one approved preview', async () => {
   expect(first).toMatchObject({ ok: true, value: { type: 'run' } });
   expect(second).toMatchObject({ ok: false, error: { code: 'BUSY' } });
   expect(createRectangle).toHaveBeenCalledTimes(1);
+});
+
+test('reports unexpected plugin failures without leaking exception text and accepts a new preview', async () => {
+  const { request, createRectangle, messages } = harness();
+  const preview = await request({ id: 'ui-1', type: 'prepare', plan });
+  if (!preview.ok || preview.value.type !== 'preview') throw new Error('Expected preview.');
+  createRectangle.mockImplementationOnce(() => {
+    throw new TypeError('private layer');
+  });
+  await request({ id: 'ui-2', type: 'render', previewId: preview.value.previewId });
+  expect(messages.find((item) => item.kind === 'diagnostic')).toMatchObject({
+    event: { stage: 'render', name: 'TypeError', requestId: 'ui-2' },
+  });
+  expect(JSON.stringify(messages)).not.toContain('private layer');
+  expect(await request({ id: 'ui-3', type: 'prepare', plan })).toMatchObject({
+    ok: true,
+    value: { type: 'preview' },
+  });
 });

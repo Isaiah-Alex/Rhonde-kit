@@ -58,3 +58,9 @@ Render order: collections, variables, text and paint styles, effect styles, comp
 
 ## Limits (start values)
 500 nodes and 20 nesting levels per plan. Larger requests are split into one plan per screen. Change limits only in `core/src/validate/limits.ts`.
+
+### Failure reporting and stale work
+
+UI work checks its generation before applying progress, results or cleanup. A newer status also invalidates pending clipboard feedback. The page and selection revision still controls preview validity. Ignoring a stale response does not cancel a sandbox render.
+
+The iframe handles errors and unhandled rejections. The sandbox guards startup, Figma callbacks and asynchronous dispatch. A validated `diagnostic` message carries sanitized metadata to the UI. Request diagnostics are accepted only while the ID is pending and the normal Result supplies the outcome. A standalone failure shows a recovery banner. A disconnected UI may only receive a Figma notification.

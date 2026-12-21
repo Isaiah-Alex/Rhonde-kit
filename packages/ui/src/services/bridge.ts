@@ -1,11 +1,13 @@
 import { appError, err, readPluginMessageEnvelope } from '@rhonde-kit/core';
-import type { AppError, ReplyValue, Result, UiRequest } from '@rhonde-kit/core';
+import type { AppError, Diagnostic, ReplyValue, Result, UiRequest } from '@rhonde-kit/core';
 
 type Request = UiRequest extends infer T ? (T extends UiRequest ? Omit<T, 'id'> : never) : never;
 type Reply = Result<ReplyValue, AppError>;
 type Pending = {
   resolve: (result: Reply) => void;
   timer: number;
+  stage: Request['type'];
+  started: number;
   progress?: (completed: number, total: number) => void;
 };
 
@@ -14,7 +16,10 @@ export class PluginBridge {
   private sequence = 0;
   private disposed = false;
 
-  constructor(private readonly onContextChanged: () => void) {
+  constructor(
+    private readonly onContextChanged: () => void,
+    private readonly report?: (event: Diagnostic, global: boolean) => void,
+  ) {
     window.addEventListener('message', this.receive);
   }
 
@@ -23,7 +28,13 @@ export class PluginBridge {
       return Promise.resolve(err(appError('DISCONNECTED', 'The plugin window closed.')));
     const id = `ui-${++this.sequence}`;
     return new Promise((resolve) => {
-      this.pending.set(id, { resolve, timer: this.timeout(id), ...(progress ? { progress } : {}) });
+      this.pending.set(id, {
+        resolve,
+        stage: message.type,
+        started: Date.now(),
+        timer: this.timeout(id),
+        ...(progress ? { progress } : {}),
+      });
       try {
         window.parent.postMessage({ pluginMessage: { ...message, id } }, '*');
       } catch {
@@ -56,6 +67,16 @@ export class PluginBridge {
       window.clearTimeout(request.timer);
       this.pending.delete(id);
       request.resolve(result);
+      if (!result.ok)
+        this.report?.(
+          {
+            stage: request.stage,
+            code: result.error.code,
+            requestId: id,
+            durationMs: Math.max(0, Date.now() - request.started),
+          },
+          false,
+        );
     }
   }
 
@@ -65,7 +86,10 @@ export class PluginBridge {
     if (event.source === null || (event.source !== window.parent && !fromFigmaEditor)) return;
     const message = readPluginMessageEnvelope(event.data);
     if (!message) return;
-    if (message.kind === 'context-changed') {
+    if (message.kind === 'diagnostic') {
+      const { requestId } = message.event;
+      if (!requestId || this.pending.has(requestId)) this.report?.(message.event, !requestId);
+    } else if (message.kind === 'context-changed') {
       this.onContextChanged();
     } else if (message.kind === 'reply') {
       this.settle(message.id, message.result);

@@ -8,6 +8,7 @@ import type {
   UiRequest,
   ValidPlan,
 } from '@rhonde-kit/core';
+import { guardPlugin, reportFailure } from './diagnostics';
 import { CreatedLayers } from './history/ownership';
 import { removeUndoTargets, undoSignature, undoTargets } from './history/rollback';
 import { RunLog } from './history/run-log';
@@ -74,6 +75,7 @@ export function attachRouter(): void {
       figma.commitUndo();
     } catch (error) {
       const remaining = created.rollback();
+      if (!(error instanceof PluginProblem)) reportFailure(error, requestId, 'render');
       const problem =
         error instanceof PluginProblem
           ? error.detail
@@ -134,6 +136,7 @@ export function attachRouter(): void {
           return ok({ type: 'inspection', inspection: await inspectDocument(request.scope) });
         } catch (error) {
           if (error instanceof PluginProblem) throw error;
+          reportFailure(error, request.id, 'inspect');
           return err(
             appError(
               'INSPECTION_FAILED',
@@ -219,12 +222,15 @@ export function attachRouter(): void {
     }
   }
 
-  figma.on('selectionchange', invalidate);
-  figma.on('currentpagechange', invalidate);
-  figma.on('close', () => {
-    closed = true;
-    currentRun?.rollback();
-  });
+  figma.on('selectionchange', guardPlugin(invalidate));
+  figma.on('currentpagechange', guardPlugin(invalidate));
+  figma.on(
+    'close',
+    guardPlugin(() => {
+      closed = true;
+      currentRun?.rollback();
+    }),
+  );
 
   async function handle(input: unknown): Promise<void> {
     const id = messageId(input);
@@ -236,6 +242,7 @@ export function attachRouter(): void {
         : err(appError('INVALID_MESSAGE', 'The plugin received an unsupported request.'));
       post({ kind: 'reply', id, result });
     } catch (error) {
+      if (!(error instanceof PluginProblem)) reportFailure(error, id);
       const result = err(
         error instanceof PluginProblem
           ? error.detail
@@ -246,6 +253,6 @@ export function attachRouter(): void {
   }
 
   figma.ui.onmessage = (input: unknown): void => {
-    void handle(input);
+    void handle(input).catch((error: unknown) => reportFailure(error));
   };
 }

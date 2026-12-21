@@ -36,3 +36,7 @@ Choose how to use AI: Copy and paste (no setup), Free provider, or Own API key. 
 
 ## Error copy
 Use the same short pattern: what happened, why if known, what to try. Example: "The AI reply was not valid JSON. Copy the fix request and send it back."
+
+### Error recovery
+
+The error banner offers **Copy debug info**. Copy feedback stays beside the error and a read-only field appears if manual copying is needed. Replace the reply and choose **Check plan** to try again. After an interrupted render, inspect the canvas and History before creating again. A timeout does not confirm that rendering stopped.

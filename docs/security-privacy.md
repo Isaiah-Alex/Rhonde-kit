@@ -34,3 +34,7 @@
 ## Open source hygiene
 - No secrets in the repo. `.env*` is ignored.
 - Review licences before adding dependencies.
+
+### Copy debug info
+
+The UI holds up to 30 diagnostic events in memory until close. Only the user can copy them. They never enter run history, document data, storage or network requests. The strict schema permits fixed stage and error codes, generated request IDs, durations, known error names and up to four approved source filenames with line numbers. Unknown names become `Unknown`. No exception messages, validation details, stack text, URLs, paths, design content, credentials, prompts or replies are exported.

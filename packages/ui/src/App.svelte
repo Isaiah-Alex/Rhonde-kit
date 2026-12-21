@@ -1,7 +1,15 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
-  import { buildPrompt, buildRepairPrompt, extractJson, validatePlan } from '@rhonde-kit/core';
+  import {
+    DiagnosticLog,
+    unexpected,
+    buildPrompt,
+    buildRepairPrompt,
+    extractJson,
+    validatePlan,
+  } from '@rhonde-kit/core';
   import type {
+    Diagnostic,
     Inspection,
     InspectionScope,
     Preview as PlanPreview,
@@ -33,8 +41,16 @@
   let failed = $state(false);
   let busy = $state(false);
   let revision = 0;
+  let generation = 0;
+  let copyGeneration = 0;
+  const diagnostics = new DiagnosticLog();
+  let debugFeedback = $state('');
+  let debugFallback = $state('');
 
   function tell(message: string, error = false): void {
+    copyGeneration++;
+    debugFeedback = '';
+    debugFallback = '';
     status = message;
     failed = error;
   }
@@ -46,26 +62,59 @@
     undo = undefined;
   }
 
-  const bridge = new PluginBridge(invalidate);
-  onDestroy(() => bridge.dispose());
+  function report(event: Diagnostic, global = false): void {
+    diagnostics.record(event);
+    if (global) {
+      generation++;
+      busy = false;
+      preview = undefined;
+      undo = undefined;
+      tell('An unexpected error occurred. Check the canvas and run history before retrying.', true);
+    }
+  }
 
-  async function work(message: string, action: () => Promise<void>): Promise<void> {
+  function onError(event: ErrorEvent): void {
+    event.preventDefault();
+    report(unexpected('ui', event.error), true);
+  }
+  function onRejection(event: PromiseRejectionEvent): void {
+    event.preventDefault();
+    report(unexpected('ui', event.reason), true);
+  }
+  window.addEventListener('error', onError);
+  window.addEventListener('unhandledrejection', onRejection);
+  const bridge = new PluginBridge(invalidate, report);
+  onDestroy(() => {
+    generation++;
+    copyGeneration++;
+    window.removeEventListener('error', onError);
+    window.removeEventListener('unhandledrejection', onRejection);
+    bridge.dispose();
+  });
+
+  async function work(
+    message: string,
+    action: (current: () => boolean) => Promise<void>,
+  ): Promise<void> {
     if (busy) return;
+    const attempt = ++generation;
+    const current = () => attempt === generation;
     busy = true;
     tell(message);
     try {
-      await action();
-    } catch {
-      tell('The action could not finish. Try again.', true);
+      await action(current);
+    } catch (error) {
+      if (current()) report(unexpected('ui', error), true);
     } finally {
-      busy = false;
+      if (current()) busy = false;
     }
   }
 
   async function inspect(scope: InspectionScope, forPrompt = false): Promise<void> {
-    await work('Reading Figma…', async () => {
+    await work('Reading Figma…', async (current) => {
       const expected = revision;
       const response = await bridge.request({ type: 'inspect', scope });
+      if (!current()) return;
       if (!response.ok) return tell(response.error.message, true);
       if (response.value.type !== 'inspection')
         return tell('Figma returned an unexpected result.', true);
@@ -73,36 +122,62 @@
       inspection = response.value.inspection;
       if (!forPrompt) return tell('Inspection ready.');
       const result = buildPrompt(brief, inspection, { minimal });
-      if (!result.ok) return tell(result.error.message, true);
+      if (!result.ok) {
+        report({ stage: 'inspect', code: result.error.code });
+        return tell(result.error.message, true);
+      }
       prompt = result.value;
       tell('Prompt ready to copy.');
     });
   }
 
-  async function copy(text: string): Promise<void> {
-    const copied = await copyText(text);
+  async function copy(text: string, debug = false): Promise<void> {
+    if (busy) return;
+    const attempt = ++copyGeneration;
+    let copied = false;
+    try {
+      copied = await copyText(text);
+    } catch (error) {
+      if (attempt === copyGeneration) report(unexpected('copy', error));
+    }
+    if (attempt !== copyGeneration) return;
+    if (!copied) report({ stage: 'copy', code: 'COPY_FAILED' });
+    if (debug) {
+      debugFeedback = copied
+        ? 'Debug info copied.'
+        : 'Select the debug info below and copy it manually.';
+      debugFallback = copied ? '' : text;
+      return;
+    }
     tell(
       copied ? 'Copied to clipboard.' : 'Select the text and copy it with your keyboard.',
       !copied,
     );
   }
 
-  function changeReply(value: string): void {
-    reply = value;
+  function back(): void {
+    generation++;
+    busy = false;
     preview = undefined;
-    issues = [];
-    repair = '';
-    revision++;
     tell('');
   }
 
+  function changeReply(value: string): void {
+    back();
+    reply = value;
+    issues = [];
+    repair = '';
+    revision++;
+  }
+
   async function check(): Promise<void> {
-    await work('Checking the plan…', async () => {
+    await work('Checking the plan…', async (current) => {
       preview = undefined;
       repair = '';
       issues = [];
       const extracted = extractJson(reply);
       if (!extracted.ok) {
+        report({ stage: 'extract', code: extracted.error.code });
         repair = buildRepairPrompt([
           { code: extracted.error.code, path: '', message: extracted.error.message },
         ]);
@@ -110,12 +185,14 @@
       }
       const plan = validatePlan(extracted.value);
       if (!plan.ok) {
+        report({ stage: 'validate', code: 'INVALID_PLAN' });
         issues = plan.error;
         repair = buildRepairPrompt(plan.error);
         return tell('Review the plan errors below.', true);
       }
       const expected = revision;
       const response = await bridge.request({ type: 'prepare', plan: extracted.value });
+      if (!current()) return;
       if (!response.ok) return tell(response.error.message, true);
       if (response.value.type !== 'preview')
         return tell('Figma returned an unexpected result.', true);
@@ -131,8 +208,9 @@
     if (tabName === 'History') void work('Loading run history…', refreshHistory);
   }
 
-  async function refreshHistory(): Promise<void> {
+  async function refreshHistory(current: () => boolean): Promise<void> {
     const response = await bridge.request({ type: 'history' });
+    if (!current()) return;
     if (!response.ok) tell(response.error.message, true);
     else if (response.value.type === 'history') {
       runs = response.value.runs;
@@ -141,10 +219,11 @@
   }
 
   async function create(previewId: string): Promise<void> {
-    await work('Creating layers…', async () => {
+    await work('Creating layers…', async (current) => {
       const response = await bridge.request({ type: 'render', previewId }, (count, total) => {
-        tell(`Created ${count} of ${total} planned layers…`);
+        if (current()) tell(`Created ${count} of ${total} planned layers…`);
       });
+      if (!current()) return;
       preview = undefined;
       if (!response.ok) return tell(response.error.message, true);
       if (response.value.type !== 'run') return tell('Figma returned an unexpected result.', true);
@@ -156,9 +235,10 @@
   }
 
   async function showUndo(runId: string): Promise<void> {
-    await work('Checking generated layers…', async () => {
+    await work('Checking generated layers…', async (current) => {
       const expected = revision;
       const response = await bridge.request({ type: 'preview-undo', runId });
+      if (!current()) return;
       if (!response.ok) return tell(response.error.message, true);
       if (response.value.type !== 'undo-preview' || expected !== revision)
         return tell('Review the undo again.');
@@ -168,8 +248,9 @@
   }
 
   async function confirmUndo(previewId: string): Promise<void> {
-    await work('Removing approved layers…', async () => {
+    await work('Removing approved layers…', async (current) => {
       const response = await bridge.request({ type: 'undo', previewId });
+      if (!current()) return;
       undo = undefined;
       if (!response.ok) return tell(response.error.message, true);
       if (response.value.type !== 'run') return tell('Figma returned an unexpected result.', true);
@@ -197,19 +278,23 @@
       </button>
     {/each}
   </nav>
-  <div class="status" class:failed role="status">{status}</div>
+  {#if failed}
+    <div class="status failed" role="alert">
+      <p>{status}</p>
+      <button type="button" onclick={() => void copy(diagnostics.export(), true)}
+        >Copy debug info</button
+      >
+      {#if debugFeedback}<p>{debugFeedback}</p>{/if}
+      {#if debugFallback}<textarea aria-label="Debug info" readonly value={debugFallback} rows="4"
+        ></textarea>{/if}
+    </div>
+  {:else}
+    <div class="status" role="status">{status}</div>
+  {/if}
 
   {#if tab === 'Create'}
     {#if preview}
-      <Preview
-        {preview}
-        {busy}
-        create={() => preview && void create(preview.previewId)}
-        back={() => {
-          preview = undefined;
-          tell('');
-        }}
-      />
+      <Preview {preview} {busy} create={() => preview && void create(preview.previewId)} {back} />
     {:else}
       <Create
         bind:brief
@@ -266,6 +351,11 @@
     overflow-wrap: anywhere;
   }
   .status.failed {
+    display: grid;
+    gap: var(--rk-space-2);
+    border: 1px solid var(--rk-danger);
+    border-radius: var(--rk-radius);
+    padding: var(--rk-space-2);
     color: var(--rk-danger);
   }
 </style>

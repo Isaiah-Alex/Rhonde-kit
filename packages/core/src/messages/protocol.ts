@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { inspectionSchema, inspectionScopeSchema } from '../context/inspection';
+import { diagnosticSchema } from '../diagnostics';
 import { errorCodes } from '../errors';
 
 const id = z.string().min(1).max(128);
@@ -58,6 +59,7 @@ const pluginMessageSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('reply'), id, result: outcome }),
   z.strictObject({ kind: z.literal('progress'), id, completed: count, total: count }),
   z.strictObject({ kind: z.literal('context-changed') }),
+  z.strictObject({ kind: z.literal('diagnostic'), event: diagnosticSchema }),
 ]);
 
 export type UiRequest = z.infer<typeof uiRequestSchema>;

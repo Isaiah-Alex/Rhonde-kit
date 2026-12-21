@@ -4,7 +4,7 @@
 > **Related:** [roadmap.md](roadmap.md), [workflow.md](workflow.md)
 
 Current phase: **1**
-Next: **Verify the prompt v2 copy/paste flow in Figma Desktop and DeepSeek**, then continue the [Phase 1 manual checklist](../tests/manual/phase-1.md).
+Next: **B-4**, after the B-1a handoff. [B-1a Desktop checks](../tests/manual/create-recovery.md) and the [Phase 1 checklist](../tests/manual/phase-1.md) remain unverified.
 
 Status values: `todo`, `doing`, `done`, `blocked`, `unverified`.
 
@@ -26,3 +26,16 @@ Status values: `todo`, `doing`, `done`, `blocked`, `unverified`.
 | T1.7 | 1 | plugin: reuse existing components and copy layers | unverified | Confirm existing-resource fixture in a seeded draft |
 | T1.8 | 1 | plugin: run log and rollback | unverified | Automated partial-failure cleanup passes. Confirm log export and reviewed undo in Desktop |
 | T1.9 | 1 | ui: Create, Preview, Inspect screens with copy and paste flow | unverified | Desktop panel launch confirmed. The bridge accepts replies from the top-level Figma editor. Prompt v2 and actionable validation errors are covered by automated tests. The DeepSeek round trip remains unverified |
+
+### Approved Phase 1 follow-up order
+
+| ID | Phase | Task | Status | Notes |
+| --- | --- | --- | --- | --- |
+| B-1a | 1 | Guard stale results and add private diagnostics | unverified | Delayed clipboard overwrite reproduced and fixed. The reported freeze still needs [Desktop evidence](../tests/manual/create-recovery.md) |
+| B-4 | 1 | Fenced JSON contracts, extraction and continuation | todo | First schema-valid block, then largest parseable object for feedback. Repair only trailing commas and smart quote delimiters. Test that punctuation inside strings never changes. Defer attachments |
+| B-3 | 1 | Designer persona and checklist | todo | Optional short notes, prompt version and three comparison briefs |
+| B-2a | 1 | Font matching and additive TEXT schema | todo | Category, family and style ranking, optional fontCategory, immutable replacement |
+| B-2b | 1 | Font catalogue and preflight | todo | Collect all uses and report missing fonts. Protect existing text during inspection and edits |
+| B-2c | 1 | Approve font replacements in Preview | todo | Explicit style detachment approval, replacement history, no silent substitutions |
+| B-2d | 1 | Font-aware prompt and refresh checks | todo | Trim the family list and verify Check again in Desktop |
+| B-1b | 1 | Consider an explicit Create state machine only if still needed | blocked | Await user evidence or a test proving that scattered state causes the failure |
