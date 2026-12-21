@@ -17,3 +17,5 @@ The router's automated failure test forces a create call to fail midway through 
 On 20 December 2026, the initial Desktop launch rejected an import-like marker in a bundled dependency comment. The build now strips those comments and verifies that the sandbox script starts in a local VM with runtime code generation disabled. The rebuilt plugin's Desktop launch and canvas checks remain unverified.
 
 On 21 December 2026, the user confirmed the panel launched and reported a timeout on Check plan. Desktop diagnostics showed replies from the top-level Figma editor around the plugin iframe. The bridge now accepts that sender at the Figma origin. Relaunch the rebuilt plugin and repeat step 1 to verify the fix.
+
+On 21 December 2026, the generated Status card was visible on the canvas with all three child layers. Selecting the card and running Inspect returned valid inspection JSON with a count of four layers. The Current page and Design system scopes remain unverified.

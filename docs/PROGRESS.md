@@ -21,7 +21,7 @@ Status values: `todo`, `doing`, `done`, `blocked`, `unverified`.
 | T1.2 | 1 | core: plan schema v1, JSON Schema export and semantic validation | done | Fixtures, invalid references, layouts, limits and schema generation checked |
 | T1.3 | 1 | core: extract-json + messy reply fixtures | done | Fenced, truncated and ambiguous replies tested |
 | T1.4 | 1 | core: context trimming and prompt builder (existing mode) | done | Prompt, schema and structure-only context tested |
-| T1.5 | 1 | plugin: inspect selection and design system | unverified | Confirm inspection scopes and JSON in Desktop |
+| T1.5 | 1 | plugin: inspect selection and design system | unverified | Selected layers returned JSON for all four Status card layers in Desktop. Current page and Design system scopes remain unverified |
 | T1.6 | 1 | plugin: render frame, text, rectangle, ellipse | unverified | Confirm native layers and Auto Layout in a blank draft |
 | T1.7 | 1 | plugin: reuse existing components and copy layers | unverified | Confirm existing-resource fixture in a seeded draft |
 | T1.8 | 1 | plugin: run log and rollback | unverified | Automated partial-failure cleanup passes. Confirm log export and reviewed undo in Desktop |
