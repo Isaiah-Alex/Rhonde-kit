@@ -127,14 +127,14 @@ export class ResourceResolver {
 
   async loadFont(font: FontName): Promise<void> {
     const key = JSON.stringify(font);
-    const promise = this.fonts.get(key) ?? figma.loadFontAsync(font);
-    this.fonts.set(key, promise);
     try {
+      const promise = this.fonts.get(key) ?? figma.loadFontAsync(font);
+      this.fonts.set(key, promise);
       await promise;
     } catch {
       throw new PluginProblem(
         'MISSING_FONT',
-        'A required font is unavailable. Install it or choose an available font such as Inter Regular.',
+        `Figma could not load “${font.family} ${font.style}”. Make this font available in Figma or choose another font in the plan, then check again.`,
       );
     }
   }

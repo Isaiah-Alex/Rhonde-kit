@@ -10,3 +10,9 @@ Build with `npm run build`, import the development manifest in Figma Desktop and
 6. Reopen the plugin and trigger one invalid paste. The copied diagnostics should contain only the new session's failure.
 
 If the panel freezes, note the last action, whether Check plan is disabled, the Desktop version and the first error code. Share sanitized debug info when available. Keep private replies, layer names and credentials out of reports.
+
+## Missing font banner
+
+1. In a copy of the basic plan, set a TEXT node's font to `{"family":"Unavailable Sample Family","style":"Bold"}`. Check the plan. Expect the banner to name **Unavailable Sample Family Bold** and no layers to appear.
+2. Copy debug info. Expect `prepare` and `MISSING_FONT` without any font names. Restore the original plan and check again. Expect Preview.
+3. If a reference layer has mixed fonts and one is missing, try a COPY text edit. Only missing faces should be named. The source must remain untouched.

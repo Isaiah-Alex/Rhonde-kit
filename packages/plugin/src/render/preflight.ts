@@ -65,6 +65,29 @@ function sourceTree(root: SceneNode, depth: number, budget: number) {
   return entries;
 }
 
+async function missingCopyFont(fonts: readonly FontName[]): Promise<PluginProblem> {
+  let missing = fonts;
+  if (fonts.length > 1) {
+    try {
+      const available = await figma.listAvailableFontsAsync();
+      const faces = new Set(
+        available.map(({ fontName }) => JSON.stringify([fontName.family, fontName.style])),
+      );
+      missing = fonts.filter(({ family, style }) => !faces.has(JSON.stringify([family, style])));
+    } catch {
+      // Figma reported a missing font but could not identify the unavailable face.
+      missing = [];
+    }
+  }
+  const names = missing.map(({ family, style }) => `“${family} ${style}”`).join(', ');
+  return new PluginProblem(
+    'MISSING_FONT',
+    names
+      ? `Missing from the reference text: ${names}. Resolve the missing fonts in Figma, then check again.`
+      : 'Figma could not identify the missing font. Check the reference text in Figma and resolve its missing fonts.',
+  );
+}
+
 async function prepareEdits(
   edits: readonly CopyEdit[],
   tree: ReturnType<typeof sourceTree>,
@@ -82,16 +105,12 @@ async function prepareEdits(
     }
     if (edit.text !== undefined && item.node.type === 'TEXT') {
       const text = item.node;
+      const hasMissingFont = text.hasMissingFont;
       const fonts =
         text.fontName === figma.mixed
           ? text.getRangeAllFontNames(0, text.characters.length)
           : [text.fontName];
-      if (text.hasMissingFont || fonts.length === 0) {
-        throw new PluginProblem(
-          'MISSING_FONT',
-          'A text layer in the reference copy has a missing font.',
-        );
-      }
+      if (hasMissingFont || fonts.length === 0) throw await missingCopyFont(fonts);
       await Promise.all(fonts.map((font) => resolver.loadFont(font)));
     }
     prepared.push({ path: item.path, edit });

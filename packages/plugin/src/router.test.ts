@@ -152,3 +152,87 @@ test('reports unexpected plugin failures without leaking exception text and acce
     value: { type: 'preview' },
   });
 });
+
+test('the banner names the requested family and style without the external error', async () => {
+  const { request, loadFontAsync } = harness();
+  loadFontAsync.mockResolvedValueOnce(undefined).mockRejectedValue(new Error('private failure'));
+  const font = { family: 'Sample Sans', style: 'Semi Bold' };
+  const text = { key: 'label', name: 'Label', type: 'TEXT', text: 'Status', font };
+  const result = await request({
+    type: 'prepare',
+    id: 'ui-1',
+    plan: { version: 1, nodes: [text] },
+  });
+  expect(result).toMatchObject({ ok: false, error: { code: 'MISSING_FONT' } });
+  if (!result.ok) {
+    expect(result.error.message).toContain('Sample Sans');
+    expect(result.error.message).toContain('Semi Bold');
+    expect(result.error.message).not.toContain('private failure');
+  }
+});
+
+test('a missing font on copied text is identified before editing', async () => {
+  const { request, loadFontAsync } = harness();
+  Object.assign(figma, {
+    getNodeByIdAsync: () =>
+      Promise.resolve({
+        id: '1:2',
+        type: 'TEXT',
+        hasMissingFont: true,
+        fontName: { family: 'Sample Serif', style: 'Italic' },
+      }),
+  });
+  const copy = {
+    key: 'copy',
+    name: 'Copy',
+    type: 'COPY',
+    source: { id: '1:2' },
+    edits: [{ text: 'New' }],
+  };
+  const result = await request({
+    type: 'prepare',
+    id: 'ui-2',
+    plan: { version: 1, nodes: [copy] },
+  });
+  expect(result.ok).toBe(false);
+  if (!result.ok) expect(result.error.message).toContain('Sample Serif Italic');
+  expect(loadFontAsync).not.toHaveBeenCalled();
+});
+
+test('mixed text reports only the unavailable face', async () => {
+  const { request, loadFontAsync } = harness();
+  const available = { family: 'Sample Sans', style: 'Regular' };
+  const missing = { family: 'Sample Sans', style: 'Bold' };
+  const mixed = Symbol('mixed');
+  Object.assign(figma, {
+    mixed,
+    listAvailableFontsAsync: () => Promise.resolve([{ fontName: available }]),
+    getNodeByIdAsync: () =>
+      Promise.resolve({
+        id: '1:2',
+        type: 'TEXT',
+        hasMissingFont: true,
+        fontName: mixed,
+        characters: 'Text',
+        getRangeAllFontNames: () => [available, missing],
+      }),
+  });
+  const copy = {
+    key: 'copy',
+    name: 'Copy',
+    type: 'COPY',
+    source: { id: '1:2' },
+    edits: [{ text: 'New' }],
+  };
+  const result = await request({
+    type: 'prepare',
+    id: 'ui-3',
+    plan: { version: 1, nodes: [copy] },
+  });
+  expect(result.ok).toBe(false);
+  if (!result.ok) {
+    expect(result.error.message).toContain('Sample Sans Bold');
+    expect(result.error.message).not.toContain('Regular');
+  }
+  expect(loadFontAsync).not.toHaveBeenCalled();
+});

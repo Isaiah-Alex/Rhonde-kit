@@ -75,3 +75,15 @@ test('ignores late diagnostics and progress after timeout', async () => {
     vi.useRealTimers();
   }
 });
+
+test('a font name reaches the banner but stays out of diagnostic events', async () => {
+  const report = vi.fn();
+  const { bridge, parent, deliver } = harness(report);
+  const pending = bridge.request({ type: 'prepare', plan: {} });
+  const error = { code: 'MISSING_FONT', message: 'Figma could not load Sample Sans Bold.' };
+  deliver(parent, 'null', { kind: 'reply', id: 'ui-1', result: { ok: false, error } });
+  await expect(pending).resolves.toEqual({ ok: false, error });
+  expect(report).toHaveBeenCalledOnce();
+  expect(JSON.stringify(report.mock.calls)).not.toContain('Sample Sans');
+  bridge.dispose();
+});
