@@ -9,6 +9,7 @@ Build with `npm run build` and run **Rhonde Kit** from the repository manifest i
 5. Check a valid plan, then change the Figma selection or page. Expect the preview to close. Replace the text font family with an unavailable font and check again. Expect a font error with no new layers.
 6. Open **History**, export the run log and review undo for a generated run. Cancel once, then approve removal from the review list. Confirm only the generated layers were removed. Repeat after adding an unrelated layer inside a generated frame. That layer must survive.
 7. Test a reference to an existing color or number variable. Confirm the generated layer uses the value in its destination mode and that the variable can still be edited independently.
+8. Reopen the built plugin and choose **Create → Prepare a prompt for a chat app**. Enter “Create a dark desktop login screen using Auto Layout” and click **Prepare prompt**. Expect `Rhonde Kit prompt v2`, the Auto Layout rules, and an example. Copy the new prompt into a fresh DeepSeek chat. Paste the reply into Rhonde Kit and click **Check plan**. Expect a preview without coordinate or sizing errors. If those errors recur, copy **Fix request** into the same chat and check the corrected reply. Record whether the first reply and the repair reached Preview. A failed check must leave the canvas untouched.
 
 The router's automated failure test forces a create call to fail midway through a run and verifies cleanup. Record Desktop results below by step, with the app version if available.
 
@@ -19,3 +20,5 @@ On 20 December 2026, the initial Desktop launch rejected an import-like marker i
 On 21 December 2026, the user confirmed the panel launched and reported a timeout on Check plan. Desktop diagnostics showed replies from the top-level Figma editor around the plugin iframe. The bridge now accepts that sender at the Figma origin. Relaunch the rebuilt plugin and repeat step 1 to verify the fix.
 
 On 21 December 2026, the generated Status card was visible on the canvas with all three child layers. Selecting the card and running Inspect returned valid inspection JSON with a count of four layers. The Current page and Design system scopes remain unverified.
+
+The prompt v2 round trip through DeepSeek in step 8 is unverified. Automated tests validate the embedded example and the fix request for the reported coordinate and sizing errors.

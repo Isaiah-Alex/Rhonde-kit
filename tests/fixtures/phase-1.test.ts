@@ -1,5 +1,11 @@
 import { readFileSync } from 'node:fs';
-import { buildPrompt, extractJson, readUiRequest, validatePlan } from '@rhonde-kit/core';
+import {
+  buildPrompt,
+  buildRepairPrompt,
+  extractJson,
+  readUiRequest,
+  validatePlan,
+} from '@rhonde-kit/core';
 import { expect, test } from 'vitest';
 
 function fixture(path: string): string {
@@ -55,4 +61,47 @@ test('keeps inspection details out of a structure-only prompt', () => {
     expect(built.value).toContain('PLAN SCHEMA');
     expect(Buffer.byteLength(built.value)).toBeLessThanOrEqual(24_000);
   }
+});
+
+test('teaches the validated Auto Layout rules with a valid example', () => {
+  const built = buildPrompt('Show system status', undefined);
+  if (!built.ok) throw new Error(built.error.message);
+
+  expect(built.value).toContain('Rhonde Kit prompt v2');
+  expect(built.value).toContain('omit x and y');
+  expect(built.value).toContain('omit width');
+  expect(built.value).toContain('omit height');
+  const example = built.value.match(/\nAUTO LAYOUT EXAMPLE\n([^\n]+)/)?.[1];
+  if (!example) throw new Error('The prompt must include an Auto Layout example.');
+  const parsed: unknown = JSON.parse(example);
+  expect(validatePlan(parsed).ok).toBe(true);
+});
+
+test('gives a usable fix request for conflicting coordinates and dimensions', () => {
+  const result = validatePlan({
+    version: 1,
+    nodes: [
+      { key: 'panel', name: 'Status panel', type: 'FRAME', layout: { direction: 'VERTICAL' } },
+      {
+        key: 'label',
+        name: 'Status label',
+        type: 'TEXT',
+        parent: 'panel',
+        text: 'All systems operational',
+        x: 16,
+        y: 12,
+        widthMode: 'FILL',
+        width: 280,
+        heightMode: 'HUG',
+        height: 24,
+      },
+    ],
+  });
+  if (result.ok) throw new Error('The validator accepted conflicting Auto Layout properties.');
+
+  const repair = buildRepairPrompt(result.error);
+  expect(repair).toContain('/nodes/1/absolute: Remove x and y');
+  expect(repair).toContain('/nodes/1/width: Omit width when widthMode is FILL');
+  expect(repair).toContain('/nodes/1/height: Omit height when heightMode is HUG');
+  expect(repair).toContain('Return the full corrected JSON object only.');
 });

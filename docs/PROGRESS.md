@@ -4,7 +4,7 @@
 > **Related:** [roadmap.md](roadmap.md), [workflow.md](workflow.md)
 
 Current phase: **1**
-Next: **Verify the Phase 1 workflow in Figma Desktop** using the [manual checklist](../tests/manual/phase-1.md).
+Next: **Verify the prompt v2 copy/paste flow in Figma Desktop and DeepSeek**, then continue the [Phase 1 manual checklist](../tests/manual/phase-1.md).
 
 Status values: `todo`, `doing`, `done`, `blocked`, `unverified`.
 
@@ -20,9 +20,9 @@ Status values: `todo`, `doing`, `done`, `blocked`, `unverified`.
 | T1.1 | 1 | core: Result, AppError, message types | done | Runtime message checks and request ID tests pass |
 | T1.2 | 1 | core: plan schema v1, JSON Schema export and semantic validation | done | Fixtures, invalid references, layouts, limits and schema generation checked |
 | T1.3 | 1 | core: extract-json + messy reply fixtures | done | Fenced, truncated and ambiguous replies tested |
-| T1.4 | 1 | core: context trimming and prompt builder (existing mode) | done | Prompt, schema and structure-only context tested |
+| T1.4 | 1 | core: context trimming and prompt builder (existing mode) | done | Prompt v2 explains Auto Layout coordinates and sizing, includes a validated example and gives field-specific repair instructions |
 | T1.5 | 1 | plugin: inspect selection and design system | unverified | Selected layers returned JSON for all four Status card layers in Desktop. Current page and Design system scopes remain unverified |
 | T1.6 | 1 | plugin: render frame, text, rectangle, ellipse | unverified | Confirm native layers and Auto Layout in a blank draft |
 | T1.7 | 1 | plugin: reuse existing components and copy layers | unverified | Confirm existing-resource fixture in a seeded draft |
 | T1.8 | 1 | plugin: run log and rollback | unverified | Automated partial-failure cleanup passes. Confirm log export and reviewed undo in Desktop |
-| T1.9 | 1 | ui: Create, Preview, Inspect screens with copy and paste flow | unverified | Desktop panel launch confirmed. Fixed the reported Check plan timeout by accepting replies from the top-level Figma editor. Retest preview and approval in Desktop |
+| T1.9 | 1 | ui: Create, Preview, Inspect screens with copy and paste flow | unverified | Desktop panel launch confirmed. The bridge accepts replies from the top-level Figma editor. Prompt v2 and actionable validation errors are covered by automated tests. The DeepSeek round trip remains unverified |

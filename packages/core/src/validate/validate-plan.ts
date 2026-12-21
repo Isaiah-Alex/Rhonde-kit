@@ -30,7 +30,10 @@ function validateLayout(node: PlanNode, parent: PlanNode | undefined, report: Re
   if (node.absolute && !parentLayout)
     report('absolute', 'Absolute placement requires an Auto Layout parent.');
   if (parentLayout && !node.absolute && (node.x !== undefined || node.y !== undefined)) {
-    report('absolute', 'Use absolute placement to set coordinates inside Auto Layout.');
+    report(
+      'absolute',
+      'Remove x and y for an in-flow child. For an overlay, set absolute to true.',
+    );
   }
   for (const axis of ['width', 'height'] as const) {
     const field = `${axis}Mode` as const;
@@ -45,7 +48,7 @@ function validateLayout(node: PlanNode, parent: PlanNode | undefined, report: Re
       report(field, 'Hug requires text or an Auto Layout frame.');
     }
     if (node[axis] !== undefined && mode && mode !== 'FIXED') {
-      report(axis, 'A dimension can be supplied only for fixed sizing.');
+      report(axis, `Omit ${axis} when ${field} is ${mode}. Use FIXED to keep an explicit ${axis}.`);
     }
   }
 }
