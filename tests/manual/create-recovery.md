@@ -18,3 +18,9 @@ If the panel freezes, note the last action, whether Check plan is disabled, the 
 3. If a reference layer has mixed fonts and one is missing, try a COPY text edit. Only missing faces should be named. The source must remain untouched.
 4. Duplicate the unavailable TEXT node with unique keys. Repeat its font once, then add another style of the same family and a different unavailable family. Choose **Check plan** once. Expect three distinct lines in one banner, no duplicate and no new layers.
 5. Fix one face everywhere it appears and check again. Expect only the two unresolved faces. Fix both and confirm Preview returns.
+
+## Equivalent font names — unverified
+
+1. Confirm the family and style in the Figma font picker. For a family with a Semibold face, try the same TEXT plan with Semibold, Semi Bold and Semi-Bold. Check Preview, approve and inspect the rendered weight. Repeat with a second family and an italic weight.
+2. Where a weight appears in the family name with style Regular, request that weight as a style of the base family. Confirm the generated layer uses the exact pair from the picker. The pasted plan should remain unchanged.
+3. Choose a family with only Regular and request Semibold. Expect a font error, no substitution and no created layer. If Figma lists the exact face but refuses to load it, expect a load failure rather than an installation claim.

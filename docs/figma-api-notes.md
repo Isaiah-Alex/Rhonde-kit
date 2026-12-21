@@ -46,3 +46,7 @@ These notes are reminders, not the source of truth. Check [references.md](refere
 ## Selection
 - A changed selection invalidates a pending preview.
 - Do not run two renders at once.
+
+### Font names during preflight
+
+After an exact load failure on new, unlinked text, use the [available font list](https://developers.figma.com/docs/plugins/api/figma/#listavailablefontsasync) once per preflight. A unique name equivalent may be retried with Figma's exact pair. The prepared text spec must use the same pair during rendering. Use fresh results on the next check. Linked text styles and existing reference text retain their exact font requirements.

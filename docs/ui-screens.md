@@ -42,3 +42,7 @@ Use the same short pattern: what happened, why if known, what to try. Example: "
 The error banner offers **Copy debug info**. Copy feedback stays beside the error and a read-only field appears if manual copying is needed. Replace the reply and choose **Check plan** to try again. After an interrupted render, inspect the canvas and History before creating again. A timeout does not confirm that rendering stopped.
 
 One **Check plan** lists all unavailable fonts together in the banner, one line per distinct family and style. The check includes linked text styles and edits to copied text. If Figma cannot identify a missing face in copied text, a separate warning appears alongside the known fonts. Resolve the list and check again. Font names stay out of **Copy debug info**.
+
+For new text, Check plan tries the requested name first. If that fails, it checks the current Figma font list for a single equivalent spelling. For example, a font listed as “Sample Sans Semibold” with style “Regular” can match family “Sample Sans” with style “Semi Bold”. Ordinary “Sample Sans Regular” cannot satisfy that request.
+
+If the check still fails, the banner distinguishes an absent name, an ambiguous match and a listed font that failed to load when the catalogue is available. Check the family and style in Figma's font picker. A locally installed file may not yet appear there.

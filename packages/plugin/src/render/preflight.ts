@@ -179,11 +179,18 @@ export async function preparePlan(plan: Plan): Promise<PreparedPlan> {
         node.textStyle = await resolver.style('TEXT', spec.textStyle);
         reused.add(node.textStyle.name);
       }
-      fonts.require(node.textStyle?.fontName ?? spec.font ?? defaultFont);
+      if (node.textStyle) fonts.require(node.textStyle.fontName, true);
+      else fonts.require(spec.font ?? defaultFont);
     }
     nodes.push({ node, edits, properties });
   }
   await fonts.load();
+  for (const { node } of nodes) {
+    if (node.spec.type !== 'TEXT' || node.textStyle) continue;
+    const requested = node.spec.font ?? defaultFont;
+    const resolved = fonts.resolvedFont(requested);
+    if (resolved !== requested) node.spec = { ...node.spec, font: resolved };
+  }
   for (const variable of variables.values()) reused.add(variable.name);
   const warnings = variables.size
     ? ['Existing variable values will be applied as fixed values.']

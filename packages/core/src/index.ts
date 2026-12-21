@@ -21,3 +21,4 @@ export { readPluginMessageEnvelope, readUiRequest, runHistorySchema } from './me
 export type { PluginMessage, Preview, ReplyValue, RunRecord, UiRequest } from './messages/protocol';
 export { DiagnosticLog, unexpected } from './diagnostics';
 export type { Diagnostic } from './diagnostics';
+export { fontIdentity } from './font-match';
