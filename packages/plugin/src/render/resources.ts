@@ -44,7 +44,6 @@ export class ResourceResolver {
   private readonly styles = new Map<Styled, Promise<Style[]>>();
   private variables?: Promise<Variable[]>;
   private availableNodes?: Promise<SceneNode[]>;
-  private readonly fonts = new Map<string, Promise<void>>();
 
   private catalogue(style: Styled): Promise<Style[]> {
     const previous = this.styles.get(style);
@@ -123,20 +122,6 @@ export class ResourceResolver {
 
   async source(ref: ResourceRef): Promise<CopySource> {
     return (await this.scene(ref, isCopySource)) as CopySource;
-  }
-
-  async loadFont(font: FontName): Promise<void> {
-    const key = JSON.stringify(font);
-    try {
-      const promise = this.fonts.get(key) ?? figma.loadFontAsync(font);
-      this.fonts.set(key, promise);
-      await promise;
-    } catch {
-      throw new PluginProblem(
-        'MISSING_FONT',
-        `Figma could not load “${font.family} ${font.style}”. Make this font available in Figma or choose another font in the plan, then check again.`,
-      );
-    }
   }
 }
 

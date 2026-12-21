@@ -350,6 +350,9 @@
     margin-top: var(--rk-space-2);
     overflow-wrap: anywhere;
   }
+  .status.failed p {
+    white-space: pre-line;
+  }
   .status.failed {
     display: grid;
     gap: var(--rk-space-2);

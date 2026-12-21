@@ -16,3 +16,5 @@ If the panel freezes, note the last action, whether Check plan is disabled, the 
 1. In a copy of the basic plan, set a TEXT node's font to `{"family":"Unavailable Sample Family","style":"Bold"}`. Check the plan. Expect the banner to name **Unavailable Sample Family Bold** and no layers to appear.
 2. Copy debug info. Expect `prepare` and `MISSING_FONT` without any font names. Restore the original plan and check again. Expect Preview.
 3. If a reference layer has mixed fonts and one is missing, try a COPY text edit. Only missing faces should be named. The source must remain untouched.
+4. Duplicate the unavailable TEXT node with unique keys. Repeat its font once, then add another style of the same family and a different unavailable family. Choose **Check plan** once. Expect three distinct lines in one banner, no duplicate and no new layers.
+5. Fix one face everywhere it appears and check again. Expect only the two unresolved faces. Fix both and confirm Preview returns.

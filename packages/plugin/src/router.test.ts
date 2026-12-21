@@ -155,7 +155,7 @@ test('reports unexpected plugin failures without leaking exception text and acce
 
 test('the banner names the requested family and style without the external error', async () => {
   const { request, loadFontAsync } = harness();
-  loadFontAsync.mockResolvedValueOnce(undefined).mockRejectedValue(new Error('private failure'));
+  loadFontAsync.mockRejectedValue(new Error('private failure'));
   const font = { family: 'Sample Sans', style: 'Semi Bold' };
   const text = { key: 'label', name: 'Label', type: 'TEXT', text: 'Status', font };
   const result = await request({
@@ -163,6 +163,7 @@ test('the banner names the requested family and style without the external error
     id: 'ui-1',
     plan: { version: 1, nodes: [text] },
   });
+  expect(loadFontAsync).toHaveBeenCalledExactlyOnceWith(font);
   expect(result).toMatchObject({ ok: false, error: { code: 'MISSING_FONT' } });
   if (!result.ok) {
     expect(result.error.message).toContain('Sample Sans');
@@ -235,4 +236,58 @@ test('mixed text reports only the unavailable face', async () => {
     expect(result.error.message).not.toContain('Regular');
   }
   expect(loadFontAsync).not.toHaveBeenCalled();
+});
+
+test('one preflight lists every unavailable family and style once, including styles and copies', async () => {
+  const { request, createRectangle } = harness();
+  const regular = { family: 'Sample Sans', style: 'Regular' };
+  const bold = { ...regular, style: 'Bold' };
+  const serif = { family: 'Sample Serif', style: 'Italic' };
+  const mono = { family: 'Sample Mono', style: 'Medium' };
+  const load = vi.fn((font: FontName) =>
+    font.family === 'Inter' ? Promise.resolve() : Promise.reject(new Error('private failure')),
+  );
+  Object.assign(figma, {
+    loadFontAsync: load,
+    getStyleByIdAsync: () => Promise.resolve({ type: 'TEXT', name: 'Heading', fontName: serif }),
+    getNodeByIdAsync: () =>
+      Promise.resolve({ id: '1:2', type: 'TEXT', hasMissingFont: true, fontName: mono }),
+  });
+  const text = { name: 'Label', type: 'TEXT', text: 'Status' };
+  const nodes = [
+    ...plan.nodes,
+    { ...text, key: 'default' },
+    { ...text, key: 'a', font: regular },
+    { ...text, key: 'b', font: bold },
+    { ...text, key: 'c', font: regular },
+    { ...text, key: 'd', textStyle: { id: 'style-1' } },
+    { key: 'e', name: 'Copy', type: 'COPY', source: { id: '1:2' }, edits: [{ text: 'New' }] },
+  ];
+  const result = await request({ type: 'prepare', id: 'ui-4', plan: { version: 1, nodes } });
+  if (result.ok) throw new Error('Expected a font error.');
+  expect(result.error.code).toBe('MISSING_FONT');
+  for (const font of [regular, bold, serif, mono]) {
+    expect(result.error.message.split(`${font.family} ${font.style}`)).toHaveLength(2);
+  }
+  expect(result.error.message).not.toMatch(/Inter|private failure/);
+  expect(load).toHaveBeenCalledTimes(4);
+  expect(createRectangle).not.toHaveBeenCalled();
+});
+
+test('font failures across batches clear after a successful retry', async () => {
+  const { request, loadFontAsync } = harness();
+  const nodes = Array.from({ length: 15 }, (_, index) => ({
+    key: `label-${index}`,
+    name: 'Label',
+    type: 'TEXT',
+    text: 'Status',
+    font: { family: `Sample ${index}`, style: 'Regular' },
+  }));
+  loadFontAsync.mockRejectedValue(new Error('Unavailable'));
+  const first = await request({ type: 'prepare', id: 'ui-5', plan: { version: 1, nodes } });
+  if (first.ok) throw new Error('Expected missing fonts.');
+  for (const node of nodes) expect(first.error.message).toContain(`${node.font.family} Regular`);
+  loadFontAsync.mockResolvedValue(undefined);
+  const retry = await request({ type: 'prepare', id: 'ui-6', plan: { version: 1, nodes } });
+  expect(retry).toMatchObject({ ok: true, value: { type: 'preview' } });
 });

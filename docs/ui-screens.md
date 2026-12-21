@@ -41,4 +41,4 @@ Use the same short pattern: what happened, why if known, what to try. Example: "
 
 The error banner offers **Copy debug info**. Copy feedback stays beside the error and a read-only field appears if manual copying is needed. Replace the reply and choose **Check plan** to try again. After an interrupted render, inspect the canvas and History before creating again. A timeout does not confirm that rendering stopped.
 
-If a font fails to load, the banner names its family and style. For edits to copied text, it lists the missing faces Figma can identify or directs the designer to the source text if identification fails. Font names stay out of **Copy debug info**. Preflight still stops at the first blocking issue.
+One **Check plan** lists all unavailable fonts together in the banner, one line per distinct family and style. The check includes linked text styles and edits to copied text. If Figma cannot identify a missing face in copied text, a separate warning appears alongside the known fonts. Resolve the list and check again. Font names stay out of **Copy debug info**.

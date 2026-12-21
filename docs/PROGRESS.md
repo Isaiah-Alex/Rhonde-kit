@@ -31,7 +31,7 @@ Status values: `todo`, `doing`, `done`, `blocked`, `unverified`.
 
 | ID | Phase | Task | Status | Notes |
 | --- | --- | --- | --- | --- |
-| B-1a | 1 | Guard stale results and add private diagnostics | unverified | Delayed clipboard overwrite fixed. Desktop reported MISSING_FONT during prepare. The banner now names the font when identifiable. The reported freeze still needs [Desktop evidence](../tests/manual/create-recovery.md) |
+| B-1a | 1 | Guard stale results and add private diagnostics | unverified | Delayed clipboard overwrite fixed. Desktop reported MISSING_FONT during prepare. One banner now lists all identifiable missing families and styles together. The reported freeze still needs [Desktop evidence](../tests/manual/create-recovery.md) |
 | B-4 | 1 | Fenced JSON contracts, extraction and continuation | todo | First schema-valid block, then largest parseable object for feedback. Repair only trailing commas and smart quote delimiters. Test that punctuation inside strings never changes. Defer attachments |
 | B-3 | 1 | Designer persona and checklist | todo | Optional short notes, prompt version and three comparison briefs |
 | B-2a | 1 | Font matching and additive TEXT schema | todo | Category, family and style ranking, optional fontCategory, immutable replacement |
