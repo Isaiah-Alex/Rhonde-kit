@@ -73,6 +73,8 @@ export async function applyVisuals(
   if (fillStyle) await node.setFillStyleIdAsync(fillStyle.id);
   else if ('fills' in spec && spec.fills)
     node.fills = spec.fills.map((paint) => values.paint(paint));
+  // New Figma frames start white. A COPY of a frame keeps its source paints.
+  else if (spec.type === 'FRAME') node.fills = [];
   if (effectStyle) await node.setEffectStyleIdAsync(effectStyle.id);
   else if ('shadows' in spec && spec.shadows)
     node.effects = spec.shadows.map((shadow) => values.shadow(shadow));

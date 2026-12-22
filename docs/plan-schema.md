@@ -29,7 +29,7 @@ Run `npm run gen:schema` to write `docs/generated/plan.schema.json`. The [fixtur
 2. Existing file resources use `{ "id": "123:45" }` or `{ "name": "Status badge" }`. Use IDs for duplicate names. `INSTANCE.component` accepts an existing component or component set. `COPY.source` accepts an existing frame, text, rectangle, ellipse or instance. A copy edit's optional `targetId` is a descendant of that source.
 3. Node types are `FRAME`, `TEXT`, `RECTANGLE`, `ELLIPSE`, `INSTANCE` and `COPY`. Component, token and reaction creation are Phase 3 features.
 4. Use `widthMode` and `heightMode` to choose `FIXED`, `HUG` or `FILL`. Pixel dimensions may accompany fixed sizing. Use `absolute: true` to position a child inside Auto Layout by `x` and `y`.
-5. Fills support solid or linear-gradient paints. Colours may use `#RRGGBB`, `#RRGGBBAA`, or `{ "variable": { "id": "VariableID:1:2" } }`. The current variable value is resolved in the destination. Use `fillStyle`, `textStyle` and `effectStyle` to apply existing Figma styles.
+5. A new `FRAME` without `fills` or `fillStyle` is transparent, including at the top level. An empty `fills` array also means no paint. Specify a solid fill for an opaque background. A `COPY` retains its source paints. Fills support solid or linear-gradient paints. Colours may use `#RRGGBB`, `#RRGGBBAA`, or `{ "variable": { "id": "VariableID:1:2" } }`. The current variable value is resolved in the destination. Use `fillStyle`, `textStyle` and `effectStyle` to apply existing Figma styles.
 6. Limits are in [architecture.md](architecture.md). Validation collects structured errors and the sandbox preflights Figma resources before creating layers.
 
 ## Validation output

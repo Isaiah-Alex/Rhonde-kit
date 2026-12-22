@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "key": "panel",
+      "name": "Options panel",
+      "type": "FRAME",
+      "width": 280,
+      "heightMode": "HUG",
+      "layout": {
+        "direction": "VERTICAL",
+        "padding": { "top": 16, "bottom": 16, "left": 16, "right": 16 },
+        "gap": 12
+      },
+      "fills": [{ "type": "SOLID", "color": "#121212" }]
+    },
+    {
+      "key": "row",
+      "name": "Transparent option row",
+      "type": "FRAME",
+      "parent": "panel",
+      "widthMode": "FILL",
+      "heightMode": "HUG",
+      "layout": { "direction": "HORIZONTAL", "justify": "CENTER" }
+    },
+    {
+      "key": "label",
+      "name": "Option label",
+      "type": "TEXT",
+      "parent": "row",
+      "text": "More options",
+      "fontSize": 14,
+      "fills": [{ "type": "SOLID", "color": "#FFFFFF" }]
+    },
+    {
+      "key": "swatch",
+      "name": "Explicit white swatch",
+      "type": "FRAME",
+      "parent": "panel",
+      "width": 24,
+      "height": 8,
+      "fills": [{ "type": "SOLID", "color": "#FFFFFF" }]
+    },
+    {
+      "key": "outline",
+      "name": "Transparent top-level frame",
+      "type": "FRAME",
+      "width": 280,
+      "height": 48,
+      "stroke": { "color": "#808080", "weight": 1 }
+    }
+  ]
+}

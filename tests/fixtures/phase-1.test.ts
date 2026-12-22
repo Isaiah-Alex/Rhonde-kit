@@ -14,6 +14,7 @@ function fixture(path: string): string {
 
 test.each([
   ['valid-basic-nodes.json', true],
+  ['valid-transparent-frames.json', true],
   ['valid-existing-resources.json', true],
   ['invalid-version.json', false],
   ['invalid-duplicate-key.json', false],

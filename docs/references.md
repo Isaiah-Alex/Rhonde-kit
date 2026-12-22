@@ -6,6 +6,7 @@
 ## Figma
 | Topic | Link |
 | --- | --- |
+| Frame creation and default fill | https://developers.figma.com/docs/plugins/api/properties/figma-createframe/ |
 | Plugin docs home | https://developers.figma.com/docs/plugins/ |
 | Manifest and network access | https://developers.figma.com/docs/plugins/manifest |
 | Desktop development and UI | https://developers.figma.com/docs/plugins/plugin-quickstart-guide/ and https://developers.figma.com/docs/plugins/creating-ui/ |

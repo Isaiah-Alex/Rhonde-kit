@@ -27,6 +27,10 @@ These notes are reminders, not the source of truth. Check [references.md](refere
 - Collapsed or clipped containers can leave a screen with a header and navigation but no body content. After rendering a screen, check that frames with children have non-zero size and that clipping does not hide content. See the diagnostics in `plugin/src/render`.
 - Create nodes inside a run, track their IDs in the run log, and remove them on failure.
 
+## Frame backgrounds
+
+[Figma creates frames with a white background](https://developers.figma.com/docs/plugins/api/properties/figma-createframe/). Clear the default paints when a new plan FRAME omits both fills and a fill style. Check the plan type because a copied frame also has Figma type FRAME and must retain its paints.
+
 ## Variables and styles
 - Variables belong to collections with modes. A plan may ask for more modes than the user's Figma plan allows. Catch that error, continue with available modes and report it.
 - Bind variables to fields with the variable-binding methods. Check the API reference for which fields are bindable.

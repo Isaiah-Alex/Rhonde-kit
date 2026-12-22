@@ -4,7 +4,7 @@
 > **Related:** [roadmap.md](roadmap.md), [workflow.md](workflow.md)
 
 Current phase: **1**
-Next: **B-4**, after the B-1a handoff. [B-1a Desktop checks](../tests/manual/create-recovery.md) and the [Phase 1 checklist](../tests/manual/phase-1.md) remain unverified.
+Next: **I-2**, the isolated Lucide Desktop spike. B-4 remains first in the earlier follow-up queue. [B-1a Desktop checks](../tests/manual/create-recovery.md) and the [Phase 1 checklist](../tests/manual/phase-1.md) remain unverified.
 
 Status values: `todo`, `doing`, `done`, `blocked`, `unverified`.
 
@@ -26,6 +26,18 @@ Status values: `todo`, `doing`, `done`, `blocked`, `unverified`.
 | T1.7 | 1 | plugin: reuse existing components and copy layers | unverified | Confirm existing-resource fixture in a seeded draft |
 | T1.8 | 1 | plugin: run log and rollback | unverified | Automated partial-failure cleanup passes. Confirm log export and reviewed undo in Desktop |
 | T1.9 | 1 | ui: Create, Preview, Inspect screens with copy and paste flow | unverified | Desktop panel launch confirmed. The bridge accepts replies from the top-level Figma editor. Prompt v2 and actionable validation errors are covered by automated tests. The DeepSeek round trip remains unverified |
+
+### Approved frame and icon sessions
+
+| ID | Phase | Task | Status | Notes |
+| --- | --- | --- | --- | --- |
+| I-1 | 1 | Transparent defaults for all new frames | unverified | Omitted fills reproduced and fixed. Verify [Desktop step 9](../tests/manual/phase-1.md) |
+| I-2 | 1 | Isolated Lucide import spike and catalogue | todo | Pin lucide-static 1.94.0, ship ISC and MIT notices, measure bundles, test full catalogue launch, live strokes, sizing, overrides and variable binding. Stop for Desktop results before I-3 |
+| I-3 | 1 | Add strict ICON and BRAND nodes to v1 | blocked | Await I-2 results. Canonical names, aliases, suggestions and fixtures. Guard unsupported rendering until ready |
+| I-4 | 1 | Preflight and Preview | todo | Resolve colors, file components, brand placeholders and expanded layer limits before approval |
+| I-5 | 1 | Lucide renderer | todo | One master per canonical icon in a same-page tray, connected instances, transparent wrappers, live strokes and fixed resolved colors |
+| I-6 | 1 | Brand assets and safe undo | todo | Prefer unique existing components. List neutral placeholders in Preview and results. Protect externally reused masters |
+| I-7 | 1 | Prompt rules and Desktop checklist | todo | Prefer catalogue components, trim about 200 icon names to budget, prohibit SVG, brand lookalikes and unrelated example screens |
 
 ### Approved Phase 1 follow-up order
 

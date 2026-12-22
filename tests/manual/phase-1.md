@@ -11,6 +11,8 @@ Build with `npm run build` and run **Rhonde Kit** from the repository manifest i
 7. Test a reference to an existing color or number variable. Confirm the generated layer uses the value in its destination mode and that the variable can still be edited independently.
 8. Reopen the built plugin and choose **Create → Prepare a prompt for a chat app**. Enter “Create a dark desktop login screen using Auto Layout” and click **Prepare prompt**. Expect `Rhonde Kit prompt v2`, the Auto Layout rules, and an example. Copy the new prompt into a fresh DeepSeek chat. Paste the reply into Rhonde Kit and click **Check plan**. Expect a preview without coordinate or sizing errors. If those errors recur, copy **Fix request** into the same chat and check the corrected reply. Record whether the first reply and the repair reached Preview. A failed check must leave the canvas untouched.
 
+9. Paste [the transparent frame fixture](../fixtures/plans/valid-transparent-frames.json) into an empty draft. Expect five planned nodes and no changes before approval. Create once. The white “More options” label should sit directly on the dark panel, with no white strip. The small white swatch must stay white. Select the row and the outlined top-level frame and confirm both have empty Fill sections. The outlined frame must show the canvas through its center. Check the panel is 280 px wide, the text is visible and nothing is clipped. Review undo and confirm it removes only this run.
+
 The router's automated failure test forces a create call to fail midway through a run and verifies cleanup. Record Desktop results below by step, with the app version if available.
 
 ## Verification status
@@ -22,3 +24,5 @@ On 21 December 2026, the user confirmed the panel launched and reported a timeou
 On 21 December 2026, the generated Status card was visible on the canvas with all three child layers. Selecting the card and running Inspect returned valid inspection JSON with a count of four layers. The Current page and Design system scopes remain unverified.
 
 The prompt v2 round trip through DeepSeek in step 8 is unverified. Automated tests validate the embedded example and the fix request for the reported coordinate and sizing errors.
+
+Step 9 is unverified in Desktop. Automated tests cover omitted fills on both frame levels, empty fills, explicit paints, existing styles and copied frames.
